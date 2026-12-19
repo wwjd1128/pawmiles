@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawMiles — Walk your dog. Fund the overlooked.</title>
+<style>
+:root{--ink:#22301f;--muted:#5c6b58;--bg:#f6f3ea;--card:#fffdf7;--line:#e3dcc8;
+--green:#2e7d4f;--green-d:#1f5c39;--amber:#e8a13a;--red:#b3402e;--soft:#eaf2e4}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+header{padding:40px 0 8px;text-align:center}
+.logo{font-size:42px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--green)}
+.tag{font-size:19px;color:var(--muted);max-width:640px;margin:6px auto 0}
+.badge{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;
+padding:3px 12px;font-size:13px;color:var(--green-d);margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step b{display:block;font-size:16px;margin-bottom:4px}.step p{margin:0;color:var(--muted);font-size:14px}
+.step .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;
+align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+h2{margin:0 0 6px;font-size:22px}h3{margin:18px 0 8px;font-size:16px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--green);
+background:var(--green);color:#fff;padding:10px 16px;font-weight:600}
+button:hover{background:var(--green-d)}
+button.ghost{background:transparent;color:var(--green-d)}
+button.warn{border-color:var(--amber);background:#fdf3e0;color:#8a5a12}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+canvas{width:100%;height:260px;background:#fbf9f1;border:1px solid var(--line);border-radius:12px}
+.verdict{border-radius:12px;padding:16px;margin-top:14px;display:none}
+.verdict.ok{display:block;background:#e9f5ec;border:1px solid #bfe0cb}
+.verdict.bad{display:block;background:#fbeae6;border:1px solid #f0c4b8}
+.verdict .big{font-size:20px;font-weight:800}
+.meter{height:10px;background:#e8e2cf;border-radius:99px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--green)}
+.verdict.bad .meter i{background:var(--red)}
+ul.reasons{margin:8px 0 0;padding-left:20px;color:#43513f;font-size:14.5px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.kpi{background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.kpi .v{font-size:22px;font-weight:800}.kpi .l{font-size:12.5px;color:var(--muted)}
+label{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
+input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+input[type=range]{padding:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.tablewrap table{min-width:640px}
+.tablewrap.wide table{min-width:880px}
+.verdict table{min-width:0}
+.tablewrap.dyn table{min-width:480px}
+details.judge-more{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+details.judge-more summary{cursor:pointer;font-weight:600;color:var(--green-d)}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#eee6d2;border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--amber)}
+.pill{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--green-d)}
+.note{font-size:13px;color:var(--muted);background:#fbf8ee;border:1px dashed var(--line);
+border-radius:10px;padding:10px 12px;margin-top:14px}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.success{display:none;background:#e9f5ec;border:1px solid #bfe0cb;border-radius:12px;padding:14px;margin-top:14px}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+@media(max-width:760px){.steps,.grid2,.formgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+.logo{font-size:32px}section{padding:16px}header{padding:18px 0 4px}.tag{font-size:16px}
+.btnrow button{flex:1 1 46%;padding:12px 8px}canvas{height:200px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">Paw<span>Miles</span></div>
+  <p class="tag">You walk your own dog. A sponsor pays per <em>verified</em> kilometre.
+  The money goes to the shelter animals nobody clicks on.</p>
+  <p class="tag" style="font-size:15px">Walk-for-donations already exists. PawMiles' claim is narrower:
+  <strong>verified anti-cheat + need-directed allocation</strong> — and this page lets you attack it.</p>
+  <div class="badge">Prototype &middot; synthetic data only &middot; no login &middot; runs in your browser &middot; payments simulated</div>
+</header>
+
+
+<section id="verify">
+  <h2>Judge Mode — attack the anti-cheat</h2>
+  <p class="sub">No login. Six one-click demos (①–⑤ tracks, ⑥ short-walk wallet) — each shows the
+  privacy trim, verdict, reasons, itemised metre-by-metre deductions, credited km and RM.
+  Credited distance is capped at <strong>5 km per person per day</strong>; no leaderboard, by design.</p>
+  <details class="judge-more"><summary>How Judge Mode works — trims, replay precondition, limits</summary>
+  <p>Privacy trim: first/last 200 m removed; short walks under 400 m get a proportional trim of at most 25% at each end, endpoints never
+  stored or shared, only the retained middle credited; under 80 m earns no credit.
+  Replay detection precondition: the original track must already be in the comparison registry —
+  a first upload of someone else's track cannot be caught by shape check (layers 2–3 design).
+  The 5 km daily cap means nobody is rewarded for over-walking their dog.
+  Browser-side GPX checking is an open-book exam:
+  a single model cannot stop forgery, so a rule layer deducts indefensible kilometres
+  segment by segment — try the small-jump and rotated-replay attacks.</p></details>
+  <div class="btnrow">
+    <button id="btn-walk">① Real dog walk</button>
+    <button id="btn-drive" class="warn">② Driving</button>
+    <button id="btn-smalljump" class="warn">③ Small-jump inflation</button>
+    <button id="btn-replay" class="warn">④ Rotated replay</button>
+    <button id="btn-short" class="ghost">⑤ Short walk (~300 m)</button>
+    <button id="btn-wallet" class="ghost">⑥ Short-walk wallet (simulated design demo)</button>
+  </div>
+  <label for="gpx">…or upload your own GPX file (parsed locally, never uploaded)</label>
+  <input type="file" id="gpx" accept=".gpx,application/gpx+xml,text/xml">
+  <div class="grid2" style="margin-top:16px">
+    <div><canvas id="map" width="640" height="420" aria-label="Track preview"></canvas>
+      <p class="sub" id="track-meta" style="margin-top:8px">No track loaded yet.</p></div>
+    <div>
+      <div class="kpis" style="grid-template-columns:repeat(2,1fr);margin-top:0">
+        <div class="kpi"><div class="v" id="k-credited">0.00 km</div><div class="l">credited today (cap 5 km)</div></div>
+        <div class="kpi"><div class="v" id="k-earned">RM 0.00</div><div class="l">earned this session</div></div>
+      </div>
+      <div class="verdict" id="verdict" role="status"></div>
+      <div class="note"><strong>Layer 1 (implemented):</strong> interpretable logistic regression
+      on 15 track features + a rule layer (jump-segment removal, pace-capped block crediting,
+      shape-similarity replay check against simulated other accounts).
+      Trained/validated on synthetic tracks only — synthetic AUC is self-testing,
+      <strong>not</strong> field validation. Pure GPX cannot 100% prevent forgery;
+      layers 2–3 below are production design, not live backend.</div>
+    </div>
+  </div>
+</section>
+
+<div class="steps">
+  <div class="step"><span class="n">1</span><b>Walk &amp; verify</b>
+    <p>Upload a GPX track. A model + rule layer check it <em>on this device</em> and credit only
+    defensible kilometres — raw GPS never leaves your phone. <span class="pill">implemented</span></p></div>
+  <div class="step"><span class="n">2</span><b>Sponsor pays</b>
+    <p>A sponsor pre-commits RM per verified km with a monthly cap, so their bill is predictable. Walkers pay nothing.
+    <span class="pill">simulated</span></p></div>
+  <div class="step"><span class="n">3</span><b>Need-first allocation</b>
+    <p>The pool is split by need — long-stay risk (starter-data-trained model), care-cost gap, urgency — with caps per animal and per shelter.
+    <span class="pill">simulated</span></p></div>
+</div>
+
+<section id="pool">
+  <h2>2 &middot; Sponsor pool</h2>
+  <p class="sub">The sponsor sets a per-km rate and a hard monthly cap. Drag the controls —
+  allocations below update instantly.</p>
+  <div class="grid2">
+    <div>
+      <label for="rate">Sponsor rate: <span id="rate-v">RM 0.30</span> / verified km</label>
+      <input type="range" id="rate" min="0.10" max="1.00" step="0.05" value="0.30">
+      <label for="cap">Monthly cap: <span id="cap-v">RM 2,000</span></label>
+      <input type="range" id="cap" min="500" max="10000" step="250" value="2000">
+      <label for="proj">Projected verified km / month: <span id="proj-v">5,400</span></label>
+      <input type="range" id="proj" min="0" max="12000" step="100" value="5400">
+      <p class="sub" style="margin-top:10px">Default scenario: 300 active walkers × 10 walks ×
+      1.8 km = 5,400 km/month.</p>
+    </div>
+    <div>
+      <div class="kpis" style="grid-template-columns:repeat(2,1fr);margin-top:0">
+        <div class="kpi"><div class="v" id="k-pool">RM 1,620</div><div class="l">monthly pool to allocate</div></div>
+        <div class="kpi"><div class="v" id="k-cost">no per-use fee</div><div class="l">static hosting + browser inference (labour counted in cash cost below — total cost is not zero)</div></div>
+      </div>
+      <p class="sub" id="cap-note"></p>
+      <div class="note">Why a sponsor might pay (<strong>hypothesis</strong>, pending pilot
+      validation, nobody contacted): auditable CSR outcomes in the ledger below, a capped and
+      predictable bill, employee dog-walking CSR / wellness participation, and — for merchants —
+      footfall from digital discount codes redeemed online by walkers. We do <em>not</em> sell
+      ad exposure — at this scale the implied CPM would be absurd.</div>
+    </div>
+  </div>
+</section>
+
+<section id="board">
+  <h2>3 &middot; Allocation board</h2>
+  <p class="sub">Synthetic animals, scored by a real model: need score = 45% long-stay risk
+  (logistic model trained on the Adoption Prediction starter data, 14,993
+  listings; label = slowest adoption-speed band, AdoptionSpeed 4, roughly
+  not adopted after ~100 days; rescuer-grouped CV ROC-AUC 0.726, PR-AUC
+  0.504 vs 0.280 base rate, Platt-calibrated ECE 0.006) + 35% care-cost gap
+  + 20% urgency. Demo animals are synthetic; their scores come from invented
+  day-0 listing profiles run through the trained coefficients embedded in
+  this page.
+  Caps: RM 400 per animal, RM 900 per shelter. <strong>Snapshot + decay (simulated policy):</strong>
+  eligibility is frozen at a fixed monthly snapshot date — animals listed after the snapshot wait
+  for the next cycle, so flooding listings before disbursement gains nothing; allocation weight
+  decays 15% per month already funded (floor 40%) so keeping an animal unadopted does not grow
+  its share. Amounts translate to a simulated catalogue (food-day RM 6, boarding-day RM 35,
+  vaccination RM 45, sterilisation subsidy RM 120; simulated catalogue — actual Malaysian
+  prices unverified, to be confirmed with shelters; no shelter contacted). Anti-gaming has a
+  price, stated plainly: caps + snapshot + decay cut the highest-need quartile share from
+  44.3% to 36.4% — still well above equal allocation (29.5%) and popularity-first (7.6%).</p>
+  <div class="btnrow" role="group" aria-label="Allocation strategy">
+    <button id="mode-need">Need-first</button>
+    <button id="mode-pop" class="ghost">Popularity-first</button>
+  </div>
+  <div class="tablewrap wide"><table id="animals">
+    <thead><tr><th>Animal</th><th>Shelter</th><th class="num">Days waiting</th>
+    <th class="num">Cost gap</th><th>Need score</th><th>Snapshot / decay</th>
+    <th class="num">Allocation</th><th>Buys (simulated)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="sub" id="alloc-total" style="margin-top:10px"></p>
+
+  <h3>Add an animal (shelter / rescuer)</h3>
+  <form id="add-form">
+    <div class="formgrid">
+      <div><label for="a-name">Name</label><input id="a-name" required value="Ah Boy"></div>
+      <div><label for="a-species">Species</label>
+        <select id="a-species"><option>dog</option><option>cat</option></select></div>
+      <div><label for="a-shelter">Shelter</label>
+        <select id="a-shelter"><option>Shelter A</option><option>Shelter B</option>
+        <option>Shelter C</option><option>Shelter D</option></select></div>
+      <div><label for="a-age">Age (years)</label><input id="a-age" type="number" min="0" max="25" step="0.5" value="8"></div>
+      <div><label for="a-days">Days waiting</label><input id="a-days" type="number" min="0" max="2000" value="300"></div>
+      <div><label for="a-gap">Care-cost gap (RM)</label><input id="a-gap" type="number" min="0" max="5000" value="500"></div>
+      <div><label for="a-gender">Gender</label>
+        <select id="a-gender"><option value="1">male</option>
+        <option value="2" selected>female</option>
+        <option value="3">mixed / unknown</option></select></div>
+      <div><label for="a-size">Maturity size</label>
+        <select id="a-size"><option value="1">small</option>
+        <option value="2" selected>medium</option>
+        <option value="3">large</option><option value="4">extra large</option></select></div>
+      <div><label for="a-sterilized">Sterilized</label>
+        <select id="a-sterilized"><option value="1">yes</option>
+        <option value="2" selected>no</option>
+        <option value="3">not sure</option></select></div>
+      <div><label for="a-health">Health</label>
+        <select id="a-health"><option value="1" selected>healthy</option>
+        <option value="2">minor injury</option>
+        <option value="3">serious injury</option></select></div>
+      <div><label for="a-fee">Adoption fee (RM)</label><input id="a-fee" type="number" min="0" max="3000" value="0"></div>
+      <div><label for="a-photos">Photos on listing</label><input id="a-photos" type="number" min="0" max="30" value="3"></div>
+      <div><label for="a-urgency">Urgency (1–5)</label><input id="a-urgency" type="number" min="1" max="5" value="4"></div>
+    </div>
+    <div class="btnrow"><button type="submit">Add &amp; see allocation</button></div>
+  </form>
+  <div class="success" id="add-result"></div>
+</section>
+
+<section id="financials">
+  <h2>Three-scenario financials (hypothesis / simulated)</h2>
+  <p class="sub">Who pays what: the <strong>sponsor funds the pool</strong> (credited km × rate, hard
+  monthly cap); <strong>merchants provide digital perk codes / online redemption</strong> (redemption cost borne by merchants,
+  capped at 4 redemptions per account per month); labour (RM 25/h assumed) and payment fees (3%
+  assumed) are charged to the programme budget; cheat leakage diverts part of the pool value.
+  Commercial assumptions are <strong>pending pilot validation</strong> — no sponsor, merchant or
+  shelter has been contacted. Credited km applies the calibrated credit ratio (96.3% median)
+  from adversarial testing. Unified cost presentation, aligned with the Writeup: cash cost =
+  fee + labour + leakage + merchant perk cost; net to animals = gross − fee − labour − leakage;
+  overhead ratio = cash cost ÷ net; sponsor total spend per RM 1 delivered = 1 + overhead.
+  Base = 4 sponsors × RM 2,000 cap = RM 8,000; if caps stay fixed while walkers grow, gross
+  plateaus and net falls (scale-curve section in the Notebook).</p>
+  <div class="tablewrap wide"><table id="fin-table">
+    <thead><tr><th>Scenario</th><th>Sponsors × cap</th><th class="num">Active walkers</th>
+    <th class="num">Credited km</th><th class="num">Pool gross</th>
+    <th class="num">Cash cost (fee+labour+leakage+perks)</th>
+    <th class="num">Net to animals</th><th class="num">Overhead ratio</th>
+    <th class="num">Sponsor spend / RM 1 delivered (1+overhead)</th></tr></thead>
+    <tbody></tbody></table></div>
+  <p class="sub">Conservative scale does not cover labour — that is shown, not hidden. Static
+  hosting + browser inference carry no per-use fee in this design, but total cost is not zero:
+  labour is counted in cash cost above.</p>
+</section>
+
+<section id="checkout">
+  <h2>4 &middot; Sponsor checkout (simulated)</h2>
+  <p class="sub">Simulated only — no card details are collected and no real payment is processed. Confirm sponsor name, rate and cap only. In production, PetFinder.my or a
+  shelter fiscal host would collect monthly and disburse against the ledger.</p>
+  <form id="pay-form">
+    <div class="formgrid">
+      <div><label for="s-name">Sponsor / company</label><input id="s-name" required value="KindPet Supplies Sdn Bhd"></div>
+      <div><label for="s-rate">Rate (RM / verified km)</label><input id="s-rate" type="number" min="0.10" max="1.00" step="0.05" value="0.30"></div>
+      <div><label for="s-cap">Monthly cap (RM)</label><input id="s-cap" type="number" min="500" step="250" value="2000"></div>
+    </div>
+    <div class="btnrow"><button type="submit" id="pay-btn">Commit sponsorship</button></div>
+  </form>
+  <div class="success" id="pay-result"></div>
+
+  <h3>Transparent ledger</h3>
+  <div class="tablewrap"><table id="ledger">
+    <thead><tr><th>Time</th><th>Event</th><th class="num">Amount</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Anti-cheat in three layers — what is real here</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Layer</th><th>Status</th><th>What it does</th></tr>
+    <tr><td>1. Front-end screening</td><td><span class="pill">implemented</span></td>
+      <td>Logistic-regression model + rule layer in the browser: jump segments removed,
+      pace-capped block crediting, shape-similarity check. Blocks obvious abuse and
+      deducts inflated kilometres. Open-book by nature — a determined forger can read it.</td></tr>
+    <tr><td>2. Provenance, delayed settlement, cross-account similarity</td>
+      <td><span class="pill">simulated here</span></td>
+      <td>Production design: signed track provenance from the recording app, credits held
+      for a settlement window, and shape comparison across accounts (the rotated-replay
+      button demonstrates the similarity check against simulated accounts only).
+      <strong>Not a live backend, and Judge Mode cannot test the hold queue.</strong>
+      Comparison-pool scope (design): the cross-account pool catches replays of
+      <em>other people's</em> tracks; an owner's own history is never shape-held,
+      because real owners walk the same park loop daily (similarity ~1.0) while
+      synthetic legit routes were random — own-history checks cover only timestamp
+      anomalies (exact-duplicate timestamps, impossible time compression), and a
+      route fingerprint repeated legitimately is whitelisted, not held. The 0.3%
+      legit-hold figure is therefore a synthetic estimate; the real hold rate is
+      pending field validation, and review labour is budgeted by sensitivity
+      (0.3% / 1% / 5% hold = 1.5 / 5 / 25 review-hours per 1,000 active walkers
+      per month at 3 min/review, hypothesis).</td></tr>
+    <tr><td>3. Random photo check-in audits</td><td><span class="pill">design</span></td>
+      <td>Small random sample of credited walks asked for a photo check-in; account tiering
+      (new accounts earn at reduced rate until trusted) plus human spot checks.
+      Pure GPX cannot 100% prevent forgery — this layer is the honest backstop.</td></tr>
+  </table></div>
+  <h3>Implemented / simulated / hypothesis</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Claim</th><th>Status</th></tr>
+    <tr><td>Model + rule-layer verdicts, credited-km deduction, privacy trim</td><td>implemented (synthetic tracks)</td></tr>
+    <tr><td>Cross-account replay check</td><td>simulated accounts only</td></tr>
+    <tr><td>Layer-2 delayed-settlement hold queue</td><td>design/simulated — not testable in Judge Mode</td></tr>
+    <tr><td>Short-walk accumulation wallet</td><td>design; ⑥ is a simulated UI demo, not a live wallet</td></tr>
+    <tr><td>Sponsor pool, checkout, ledger, animal allocations</td><td>simulated</td></tr>
+    <tr><td>Long-stay risk scores</td><td>implemented — logistic model trained on Adoption Prediction starter data (14,993 listings), grouped-CV ROC-AUC 0.726; demo animals synthetic</td></tr>
+    <tr><td>Sponsor willingness to pay RM/km</td><td>hypothesis — no sponsor contacted</td></tr>
+    <tr><td>Competition rules, scoring weights, deadlines</td><td>unverified in this prototype — schedule targets mid-February completion</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Real-GPX field validation — two tracks</h2>
+  <p class="sub">Two real tracks recorded 2026-12-19, outbound and return on the same
+  route (coordinates not published). More scenarios (sniffing stops, traffic-light
+  waits, phone in pocket) are still to be collected; two tracks cannot calibrate
+  the population.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Measure</th><th>Outbound</th><th>Return</th></tr>
+    <tr><td>Track</td><td>1,003 points, 16.7 min</td><td>1,278 points, 21.7 min; max gap 24 s</td></tr>
+    <tr><td>Raw claimed distance</td><td>1.182 km (recording app: 1.14 km)</td><td>1.231 km (recording app: 1.18 km)</td></tr>
+    <tr><td>After privacy trim</td><td>0.782 km</td><td>0.831 km</td></tr>
+    <tr><td>Credited</td><td>0.682 km (RM0.20); credited / after-trim claimed = 87.2%</td><td>0.742 km (RM0.22); credited / after-trim claimed = 89.3%</td></tr>
+    <tr><td>Deductions</td><td>noise 96.4 m, pace cap 3.3 m; no jumps, no cheat flags</td><td>noise 88.6 m; no jumps, no cheat flags</td></tr>
+    <tr><td>Walker-reported true distance</td><td colspan="2">≈1.2 km (approximate, self-reported, not independently measured; return assumed same route and distance)</td></tr>
+    <tr><td>Derived ratios</td><td>claimed / true ≈98.5%; credited / (true − 0.4 km trim) ≈85%</td><td>claimed / true ≈102.6%; credited / (true − 0.4 km trim) ≈92.8%</td></tr>
+  </table></div>
+  <p class="sub">Real GPS noise was larger than our synthetic assumption; neither
+  track over-credited and the deductions were conservative.</p>
+</section>
+
+<section>
+  <h2>Honest limitations</h2>
+  <ul class="reasons">
+    <li>Anti-cheat model is trained and validated on <strong>synthetic</strong> tracks only.
+    Real GPS behaviour, urban signal loss, slow elderly walkers and sophisticated spoofing
+    still need broader field validation (two real tracks so far).</li>
+    <li>Long-stay risk is a <strong>proxy</strong>: P(slowest adoption-speed band)
+    from 2019-era starter listings. Speed reflects adopter demand, not animal
+    need; censored listings may be mislabelled; grouped-CV ROC-AUC 0.726 is
+    modest, and rare-breed animals are under-predicted (mean 0.185 vs actual
+    0.229) while mid-frequency breeds are over-predicted (0.233 vs 0.182) —
+    subgroup audit in the notebook. Demo animals are synthetic.</li>
+    <li>All animals, sponsors and payments here are synthetic/simulated. No live
+    PetFinder.my data is used or queried.</li>
+    <li>Fundraising depends on sponsor willingness, which is not yet validated with real sponsors.</li>
+    <li>Browser-side GPX verification is an open-book exam. Small-jump inflation is
+    deducted, not eliminated (see adversarial table in the notebook); rotated replay
+    is caught by shape similarity against simulated accounts, but a fresh recording
+    of someone else walking would need layers 2-3.</li>
+    <li>Adversarial results come from an independent synthetic generator; they are
+    still synthetic; real-GPX evidence is two field tracks so far (table above).</li>
+  </ul>
+</section>
+
+<footer>PawMiles prototype — built for the PetFinder.my AI Fur Good hackathon.
+Static page, browser-side inference, zero paid APIs.</footer>
+</div>
+
+<script>
+"use strict";
+const MODEL = {"features": ["duration_min", "distance_km", "mean_speed", "p50_speed", "p90_speed", "max_speed", "frac_speed_gt3", "frac_pause", "speed_cv", "accel_p90", "turn_rate", "straightness", "jitter_ratio", "dup_frac", "pauses_per_km"], "coef": [-0.502547, 0.799474, 0.70191, 0.282463, 0.091951, 1.462399, 2.415654, -1.03337, 2.645417, -0.954337, -1.974834, 1.53684, 3.678197, 0.585155, -0.038624], "intercept": 6.19831, "mean": [27.889338, 7.643745, 4.534545, 4.024045, 5.552259, 56.594702, 0.475145, 0.009002, 1.520823, 0.5784, 0.741372, 0.528744, 1.479925, 0.105899, 0.164919], "scale": [7.274127, 5.666931, 3.030111, 3.256831, 4.180173, 107.198305, 0.417664, 0.016661, 2.028659, 0.602607, 0.721843, 0.389234, 1.415863, 0.259386, 0.701046]};
+const SAMPLES = {"walk": {"t": [0.0, 5.1, 10.1, 15.2, 20.2, 25.3, 30.4, 35.4, 40.4, 45.5, 50.6, 55.6, 60.7, 65.7, 70.8, 75.8, 80.9, 85.9, 90.9, 96.0, 101.0, 106.1, 111.2, 116.3, 121.3, 126.4, 131.4, 136.5, 141.6, 146.6, 151.7, 156.7, 161.8, 166.9, 171.9, 177.0, 182.0, 187.0, 192.1, 197.1, 202.1, 207.1, 212.2, 217.2, 222.2, 227.3, 232.4, 237.4, 242.5, 247.5, 252.6, 257.7, 262.7, 267.8, 272.8, 277.9, 282.9, 287.9, 292.9, 298.0, 303.1, 308.1, 313.2, 318.2, 323.3, 328.3, 333.4, 338.5, 343.5, 348.6, 353.7, 358.8, 363.9, 368.9, 374.0, 379.0, 384.1, 389.1, 394.1, 399.2, 404.3, 409.3, 414.4, 419.4, 424.4, 429.5, 434.5, 439.5, 444.6, 449.6, 454.7, 459.7, 464.7, 469.8, 474.9, 479.9, 485.0, 490.0, 495.0, 500.1, 505.1, 510.2, 515.2, 520.2, 525.2, 530.3, 535.4, 540.4, 545.5, 550.5, 555.6, 560.6, 565.7, 570.7, 575.7, 580.8, 585.8, 590.9, 595.9, 600.9, 606.0, 611.0, 616.1, 621.1, 626.1, 631.2, 636.3, 641.3, 646.4, 651.4, 656.5, 661.6, 666.7, 671.7, 676.8, 681.8, 686.9, 691.9, 697.0, 702.0, 707.0, 712.1, 717.2, 722.2, 727.3, 732.4, 737.4, 742.5, 747.5, 752.5, 757.6, 762.7, 767.7, 772.7, 777.8, 782.9, 787.9, 792.9, 798.0, 803.0, 808.1, 813.1, 818.2, 823.2, 828.2, 833.3, 838.4, 843.4, 848.5, 853.5, 858.6, 863.6, 868.6, 873.6, 878.7, 883.8, 888.8, 893.8, 898.9, 904.0, 909.0, 914.0, 919.0, 924.1, 929.1, 934.2, 939.2, 944.2, 949.3, 954.4, 959.4, 964.5, 969.6, 974.7, 979.7, 984.8, 989.8, 994.8, 999.9, 1005.0, 1010.0, 1015.1, 1020.1, 1025.2, 1030.3, 1035.4, 1040.4, 1045.5, 1050.5, 1055.5, 1060.5, 1065.6, 1070.7, 1075.8, 1080.8, 1085.9, 1090.9, 1096.0, 1101.0, 1106.1, 1111.1, 1116.2, 1121.2, 1126.3, 1131.4, 1136.4, 1141.4, 1146.4, 1151.5, 1156.6, 1161.6, 1166.7, 1171.7, 1176.7, 1181.7, 1186.8, 1191.9, 1196.9, 1202.0, 1207.1, 1212.2, 1217.2, 1222.3, 1227.3, 1232.4, 1237.4, 1242.4, 1247.4, 1252.5, 1257.5, 1262.5, 1267.6, 1272.6, 1277.7, 1282.7, 1287.8, 1292.8, 1297.8, 1302.8, 1307.8, 1312.9, 1318.0, 1323.0, 1328.1, 1333.1, 1338.1, 1343.1, 1348.1], "lat": [3.138991, 3.138989, 3.139037, 3.139014, 3.139053, 3.139098, 3.139092, 3.139079, 3.139097, 3.139148, 3.139129, 3.139221, 3.13919, 3.139193, 3.1392, 3.13919, 3.139243, 3.139194, 3.139198, 3.139279, 3.139257, 3.139343, 3.139352, 3.139348, 3.139398, 3.139399, 3.139425, 3.139508, 3.139498, 3.139522, 3.139531, 3.13955, 3.139545, 3.139567, 3.139579, 3.139624, 3.139576, 3.139587, 3.139598, 3.139569, 3.139605, 3.139593, 3.139596, 3.139605, 3.139635, 3.139657, 3.139675, 3.139698, 3.139683, 3.139725, 3.139696, 3.139721, 3.139686, 3.139722, 3.139697, 3.13968, 3.139718, 3.139762, 3.139734, 3.139809, 3.13978, 3.13987, 3.139897, 3.139937, 3.140006, 3.140111, 3.140157, 3.140165, 3.140279, 3.140312, 3.140394, 3.140417, 3.140472, 3.140476, 3.140573, 3.1406, 3.140656, 3.140714, 3.140708, 3.140776, 3.140757, 3.140833, 3.140863, 3.140948, 3.140972, 3.140994, 3.14101, 3.141075, 3.141072, 3.141052, 3.141122, 3.141143, 3.141149, 3.141094, 3.141146, 3.141202, 3.141196, 3.141169, 3.141216, 3.141193, 3.141219, 3.141204, 3.141216, 3.141143, 3.141176, 3.141107, 3.141139, 3.141117, 3.141098, 3.141071, 3.141035, 3.14106, 3.141067, 3.141083, 3.141062, 3.141062, 3.141019, 3.140997, 3.14104, 3.141093, 3.14103, 3.141008, 3.140966, 3.141045, 3.141005, 3.141012, 3.141035, 3.141044, 3.141075, 3.141059, 3.141045, 3.141028, 3.140998, 3.141023, 3.141055, 3.140975, 3.141031, 3.141072, 3.141065, 3.141049, 3.141055, 3.14108, 3.141056, 3.141071, 3.14108, 3.141006, 3.14097, 3.140983, 3.140943, 3.140879, 3.140815, 3.140877, 3.14085, 3.140749, 3.140728, 3.14069, 3.140666, 3.140658, 3.140579, 3.140524, 3.140479, 3.140402, 3.140354, 3.140268, 3.140193, 3.140195, 3.140105, 3.140033, 3.140012, 3.139903, 3.139846, 3.139809, 3.139725, 3.139677, 3.139627, 3.139605, 3.139484, 3.139459, 3.139386, 3.139344, 3.139232, 3.139213, 3.139163, 3.139095, 3.139058, 3.138924, 3.138927, 3.138838, 3.138794, 3.138774, 3.138688, 3.138637, 3.138642, 3.138517, 3.138564, 3.13846, 3.13849, 3.138381, 3.13837, 3.138334, 3.138288, 3.138271, 3.138214, 3.138204, 3.138161, 3.138076, 3.138012, 3.13811, 3.137963, 3.137997, 3.137954, 3.137924, 3.137889, 3.137939, 3.137874, 3.137795, 3.137808, 3.137795, 3.13784, 3.137791, 3.137745, 3.137832, 3.137833, 3.137834, 3.137805, 3.137735, 3.137753, 3.13777, 3.13778, 3.137764, 3.137788, 3.137743, 3.137733, 3.137726, 3.13774, 3.137702, 3.137793, 3.137713, 3.137721, 3.137749, 3.137715, 3.13776, 3.137758, 3.137758, 3.13771, 3.137707, 3.137718, 3.137713, 3.137723, 3.137708, 3.137668, 3.137621, 3.13761, 3.137571, 3.137493, 3.137438, 3.13739, 3.137343, 3.137226, 3.137154, 3.137128, 3.137131, 3.137124, 3.137125, 3.137122, 3.137134, 3.137108, 3.137093], "lon": [101.686883, 101.687004, 101.687036, 101.687119, 101.687176, 101.687205, 101.687321, 101.687315, 101.687409, 101.687484, 101.687559, 101.687606, 101.687677, 101.687686, 101.687669, 101.687692, 101.687679, 101.687716, 101.687752, 101.687791, 101.687864, 101.68795, 101.687982, 101.688021, 101.688093, 101.688196, 101.688194, 101.688292, 101.688384, 101.688421, 101.688498, 101.688524, 101.688604, 101.688693, 101.68878, 101.688821, 101.688883, 101.688967, 101.689008, 101.68914, 101.689139, 101.689262, 101.689262, 101.68935, 101.689484, 101.689491, 101.689605, 101.689619, 101.689687, 101.689616, 101.689664, 101.689652, 101.689702, 101.689651, 101.689665, 101.68965, 101.689682, 101.689801, 101.689838, 101.689922, 101.689939, 101.690007, 101.690034, 101.690096, 101.690154, 101.690185, 101.690244, 101.690237, 101.690297, 101.690382, 101.690366, 101.69038, 101.690482, 101.690489, 101.690507, 101.690542, 101.690635, 101.690652, 101.690692, 101.690809, 101.690855, 101.690926, 101.690958, 101.691036, 101.691056, 101.69113, 101.691192, 101.691239, 101.691317, 101.691367, 101.691381, 101.691463, 101.69156, 101.69164, 101.691679, 101.691732, 101.691801, 101.691894, 101.691968, 101.691969, 101.692033, 101.692134, 101.692185, 101.692257, 101.692312, 101.692406, 101.692484, 101.692558, 101.692621, 101.692666, 101.692694, 101.692801, 101.692847, 101.692897, 101.692984, 101.69303, 101.693181, 101.693226, 101.693303, 101.693331, 101.693408, 101.693472, 101.693511, 101.693525, 101.693537, 101.693513, 101.693532, 101.693567, 101.693542, 101.693495, 101.693519, 101.693529, 101.693537, 101.693559, 101.693538, 101.693601, 101.693561, 101.693584, 101.693602, 101.693634, 101.693782, 101.693851, 101.693946, 101.69397, 101.694052, 101.694093, 101.694127, 101.694238, 101.6943, 101.694372, 101.694445, 101.694518, 101.694558, 101.694617, 101.694647, 101.694675, 101.694699, 101.694813, 101.6949, 101.694913, 101.694985, 101.69499, 101.694948, 101.695048, 101.695014, 101.695055, 101.695077, 101.695116, 101.695181, 101.695216, 101.695184, 101.695257, 101.695262, 101.695346, 101.695377, 101.695348, 101.695401, 101.695419, 101.695419, 101.695432, 101.695386, 101.695372, 101.695337, 101.695305, 101.695267, 101.695182, 101.695196, 101.695193, 101.6951, 101.695073, 101.69498, 101.695012, 101.694949, 101.694915, 101.694892, 101.694783, 101.694733, 101.694705, 101.694625, 101.694611, 101.694499, 101.694489, 101.69441, 101.694346, 101.694334, 101.694269, 101.694213, 101.694135, 101.69401, 101.694039, 101.69398, 101.693919, 101.693843, 101.693812, 101.693713, 101.693601, 101.693568, 101.693586, 101.693554, 101.693552, 101.693565, 101.693572, 101.693559, 101.693538, 101.693561, 101.693538, 101.693531, 101.693562, 101.693519, 101.693505, 101.693538, 101.693499, 101.693493, 101.693467, 101.693488, 101.693459, 101.693431, 101.693382, 101.693427, 101.693476, 101.693429, 101.693463, 101.693465, 101.693393, 101.69342, 101.693425, 101.693463, 101.693461, 101.693399, 101.693381, 101.693322, 101.693246, 101.693251, 101.693231, 101.693098, 101.693112, 101.693053, 101.693069, 101.693054, 101.692994, 101.692963, 101.693008, 101.692963, 101.692994, 101.692922, 101.692928, 101.692991, 101.69297]}, "drive": {"t": [0.0, 3.1, 6.1, 12.3, 15.3, 21.4, 24.4, 27.5, 33.6, 36.6, 42.8, 45.8, 48.9, 55.0, 58.0, 64.1, 67.1, 70.2, 76.3, 79.4, 85.4, 88.5, 91.6, 97.7, 100.7, 106.8, 109.8, 115.8, 118.8, 121.8, 127.9, 131.0, 137.1, 140.1, 143.1, 149.3, 152.3, 158.3, 161.4, 164.5, 170.5, 173.6, 179.7, 182.7, 185.8, 191.9, 194.9, 201.0, 204.0, 207.1, 213.2, 216.3, 222.4, 225.4, 231.5, 234.6, 237.6, 243.7, 246.8, 253.0, 256.0, 259.0, 265.0, 268.1, 274.2, 277.3, 280.3, 286.4, 289.5, 295.6, 298.6, 301.7, 307.7, 310.8, 316.9, 320.0, 323.1, 329.2, 332.2, 338.4, 341.4, 347.6, 350.6, 353.6, 359.7, 362.8, 368.8, 371.9, 375.0, 381.0, 384.1, 390.2, 393.2, 396.2, 402.4, 405.4, 411.6, 414.7, 417.7, 423.8, 426.9, 433.0, 436.1, 439.1, 445.1, 448.2, 454.3, 457.4, 463.5, 466.6, 469.6, 475.8, 478.8, 485.0, 488.0, 491.1, 497.3, 500.3, 506.3, 509.4, 512.4, 518.5, 521.5, 527.6, 530.7, 533.7, 539.8, 542.8, 548.9, 552.0, 555.0, 561.2, 564.3, 570.4, 573.4, 579.5, 582.5, 585.6, 591.7, 594.8, 600.9, 604.0, 607.0, 613.1, 616.1, 622.2, 625.3, 628.3, 634.4, 637.4, 643.6, 646.6, 649.7, 655.9, 658.9, 664.9, 667.9, 671.0, 677.1, 680.2, 686.3, 689.3, 695.5, 698.6, 701.6, 707.7, 710.7, 716.8, 719.9, 722.9, 729.1, 732.1, 738.3, 741.3, 744.4, 750.5, 753.6, 759.6, 762.6, 765.7, 771.8, 774.9, 781.0, 784.0, 787.1, 793.1, 796.2, 802.3, 805.3, 811.4, 814.5, 817.5, 823.6, 826.7, 832.8, 835.8, 838.9, 845.0, 848.0, 854.2, 857.3, 860.4, 866.4, 869.5, 875.6, 878.7, 881.7, 887.8, 890.9, 897.0, 900.0, 903.1, 909.2, 912.2, 918.2, 921.3, 927.4, 930.4, 933.5, 939.7, 942.7, 948.8, 951.8, 954.9, 961.1, 964.1, 970.2, 973.3, 976.3, 982.3, 985.4, 991.5, 994.5, 997.6, 1003.7, 1006.8, 1012.8, 1015.9, 1018.9, 1025.0, 1028.0, 1034.2, 1037.2, 1043.3, 1046.3, 1049.4, 1055.4, 1058.5, 1064.6, 1067.7, 1070.8, 1076.8, 1079.9, 1086.0, 1089.0, 1092.1, 1098.1, 1101.2, 1107.3, 1110.3, 1113.3, 1119.5, 1122.5, 1128.7, 1131.8, 1134.8, 1140.9, 1144.0, 1150.1, 1153.1, 1159.1, 1162.2, 1165.2, 1171.4, 1174.4, 1180.6, 1183.6, 1186.6, 1192.7, 1195.8, 1201.9, 1204.9, 1207.9, 1214.0, 1217.1, 1223.1, 1226.2, 1229.2, 1235.4, 1238.4, 1244.5, 1247.6, 1250.6, 1256.8, 1259.8, 1265.9, 1269.0, 1275.0, 1278.1, 1281.2, 1287.3, 1290.4, 1296.5, 1299.5, 1302.6, 1308.7, 1311.8, 1317.9, 1320.9, 1323.9, 1330.0, 1333.0, 1339.1, 1342.2, 1345.3, 1351.4, 1354.4, 1360.6, 1363.6, 1369.7], "lat": [3.138988, 3.13899, 3.138918, 3.13879, 3.138736, 3.138626, 3.138538, 3.138581, 3.138451, 3.138379, 3.138245, 3.138215, 3.138143, 3.138062, 3.138068, 3.13785, 3.13779, 3.137723, 3.137636, 3.137514, 3.137375, 3.137295, 3.137314, 3.137191, 3.137056, 3.136953, 3.136955, 3.136801, 3.136754, 3.136697, 3.136668, 3.136571, 3.13644, 3.136327, 3.136284, 3.136241, 3.136233, 3.136115, 3.136054, 3.136033, 3.135886, 3.135864, 3.135706, 3.135616, 3.135595, 3.135497, 3.135455, 3.135384, 3.135305, 3.135309, 3.135222, 3.135213, 3.135103, 3.134993, 3.134846, 3.13479, 3.134696, 3.13455, 3.134483, 3.134366, 3.134293, 3.134194, 3.134103, 3.134049, 3.133956, 3.13383, 3.133705, 3.133654, 3.133511, 3.133408, 3.133339, 3.133344, 3.133195, 3.13313, 3.133117, 3.133051, 3.133019, 3.132773, 3.132784, 3.132644, 3.132601, 3.132694, 3.13283, 3.133014, 3.133397, 3.133606, 3.133884, 3.134007, 3.134234, 3.134469, 3.134539, 3.134919, 3.135192, 3.135356, 3.135601, 3.135832, 3.136031, 3.136168, 3.136239, 3.136569, 3.136822, 3.137322, 3.137467, 3.137626, 3.138118, 3.138332, 3.138816, 3.138989, 3.139482, 3.139616, 3.139835, 3.140241, 3.140301, 3.14045, 3.140487, 3.140606, 3.140789, 3.14082, 3.140962, 3.140994, 3.141064, 3.141223, 3.141335, 3.141413, 3.1415, 3.141611, 3.14176, 3.14188, 3.142016, 3.142112, 3.142098, 3.142278, 3.142358, 3.142474, 3.142468, 3.142664, 3.142776, 3.142842, 3.142967, 3.142989, 3.143107, 3.143285, 3.143351, 3.143464, 3.143499, 3.143668, 3.143691, 3.143807, 3.143962, 3.144028, 3.144267, 3.144285, 3.144355, 3.144581, 3.144596, 3.144748, 3.14484, 3.144941, 3.145002, 3.145125, 3.145257, 3.145306, 3.145438, 3.145576, 3.145668, 3.145801, 3.145949, 3.146039, 3.146117, 3.14621, 3.146304, 3.14637, 3.146423, 3.146573, 3.146641, 3.146857, 3.146959, 3.147195, 3.14744, 3.147571, 3.147914, 3.148125, 3.148336, 3.148598, 3.148779, 3.149053, 3.14926, 3.149571, 3.149657, 3.150083, 3.150201, 3.15046, 3.150777, 3.150917, 3.151129, 3.151156, 3.151473, 3.15166, 3.15178, 3.152115, 3.152146, 3.152352, 3.152796, 3.152953, 3.153355, 3.153423, 3.153651, 3.15403, 3.154154, 3.154373, 3.154617, 3.154823, 3.155151, 3.155262, 3.155546, 3.155764, 3.155951, 3.156045, 3.156164, 3.156576, 3.156786, 3.157028, 3.157114, 3.157354, 3.157586, 3.15773, 3.158006, 3.15813, 3.15831, 3.158658, 3.158846, 3.159203, 3.159409, 3.159662, 3.160027, 3.160342, 3.160651, 3.160795, 3.160981, 3.161205, 3.161422, 3.161759, 3.161846, 3.162292, 3.162538, 3.162716, 3.163145, 3.163347, 3.163565, 3.163722, 3.163911, 3.164365, 3.16451, 3.164778, 3.164987, 3.165067, 3.165451, 3.165599, 3.165986, 3.166092, 3.166281, 3.166541, 3.166673, 3.167013, 3.167189, 3.16731, 3.167676, 3.16789, 3.168243, 3.168367, 3.168699, 3.168862, 3.169098, 3.169384, 3.169233, 3.168976, 3.168822, 3.168761, 3.16854, 3.168434, 3.168206, 3.168049, 3.16794, 3.167694, 3.167591, 3.16743, 3.167313, 3.16724, 3.166972, 3.166916, 3.166709, 3.166589, 3.166483, 3.166272, 3.166201, 3.166002, 3.165828, 3.165641, 3.165507, 3.165417, 3.165136, 3.165007, 3.164852, 3.164691, 3.164554, 3.164334, 3.164211, 3.164022, 3.163867, 3.163771, 3.163514, 3.163385, 3.163164, 3.162997, 3.162904, 3.162751, 3.162695, 3.162479, 3.162406, 3.162162], "lon": [101.686908, 101.686762, 101.686701, 101.686241, 101.686056, 101.685827, 101.685634, 101.685536, 101.685192, 101.68502, 101.684838, 101.684642, 101.684411, 101.684088, 101.683916, 101.683455, 101.683302, 101.683037, 101.682756, 101.682512, 101.682047, 101.681804, 101.681702, 101.681353, 101.681192, 101.680814, 101.680622, 101.680391, 101.680117, 101.679944, 101.679751, 101.679537, 101.679182, 101.67898, 101.678777, 101.678435, 101.678378, 101.678166, 101.678069, 101.677925, 101.677521, 101.67743, 101.677028, 101.676784, 101.676646, 101.676304, 101.676148, 101.676068, 101.675898, 101.675761, 101.675427, 101.675374, 101.675063, 101.674807, 101.674427, 101.67414, 101.67395, 101.673495, 101.673375, 101.672968, 101.672746, 101.672547, 101.672144, 101.67198, 101.671604, 101.67142, 101.671129, 101.670694, 101.670577, 101.670202, 101.669995, 101.669765, 101.66949, 101.6693, 101.669052, 101.668898, 101.66873, 101.668312, 101.668055, 101.667864, 101.667664, 101.667441, 101.667391, 101.667403, 101.667299, 101.667252, 101.667149, 101.667092, 101.667061, 101.667, 101.667018, 101.666919, 101.666841, 101.666775, 101.666738, 101.666709, 101.666652, 101.666628, 101.666645, 101.666536, 101.666471, 101.666376, 101.666304, 101.666296, 101.666191, 101.666162, 101.666051, 101.665966, 101.66592, 101.665796, 101.665818, 101.665629, 101.665798, 101.666244, 101.666325, 101.666547, 101.666845, 101.66712, 101.667366, 101.66758, 101.667776, 101.668234, 101.668466, 101.668766, 101.668905, 101.669164, 101.669557, 101.669749, 101.670179, 101.670333, 101.670378, 101.670825, 101.671052, 101.6713, 101.671354, 101.671815, 101.672066, 101.672206, 101.672606, 101.672698, 101.672943, 101.673281, 101.673545, 101.673678, 101.673909, 101.674345, 101.674459, 101.674632, 101.67511, 101.67524, 101.675658, 101.675873, 101.676075, 101.676596, 101.676684, 101.677058, 101.677243, 101.67751, 101.677804, 101.677992, 101.678381, 101.678521, 101.678828, 101.679057, 101.679285, 101.679817, 101.680002, 101.680339, 101.680579, 101.680828, 101.681089, 101.68118, 101.681347, 101.681657, 101.681859, 101.681987, 101.681977, 101.681782, 101.681703, 101.681638, 101.681414, 101.681305, 101.681204, 101.681018, 101.680944, 101.680804, 101.680627, 101.680551, 101.680453, 101.680253, 101.680124, 101.680065, 101.679862, 101.679749, 101.679676, 101.679633, 101.679494, 101.679406, 101.679336, 101.679127, 101.679134, 101.678999, 101.678736, 101.678676, 101.6784, 101.678405, 101.678294, 101.678066, 101.678029, 101.677887, 101.67778, 101.677699, 101.677491, 101.677463, 101.677233, 101.677179, 101.677005, 101.677007, 101.676949, 101.676733, 101.676596, 101.676487, 101.676396, 101.67626, 101.676165, 101.676082, 101.675882, 101.675876, 101.675765, 101.675541, 101.675482, 101.675278, 101.6752, 101.675034, 101.67484, 101.674743, 101.674475, 101.674429, 101.674331, 101.674171, 101.674108, 101.6739, 101.673859, 101.673563, 101.673521, 101.673386, 101.673114, 101.673007, 101.672897, 101.672793, 101.672733, 101.672427, 101.672374, 101.672259, 101.672115, 101.672079, 101.671938, 101.671807, 101.671608, 101.671528, 101.6714, 101.671257, 101.671194, 101.671083, 101.67093, 101.670856, 101.67068, 101.670517, 101.67038, 101.670249, 101.67009, 101.669999, 101.669863, 101.669751, 101.669549, 101.669255, 101.668983, 101.668858, 101.668586, 101.66853, 101.668168, 101.667974, 101.667773, 101.667428, 101.667248, 101.667035, 101.66682, 101.666745, 101.666424, 101.666356, 101.665974, 101.665807, 101.665728, 101.665395, 101.665336, 101.664995, 101.664811, 101.664501, 101.66432, 101.664129, 101.663799, 101.663586, 101.663337, 101.66316, 101.662904, 101.662701, 101.662389, 101.6621, 101.661998, 101.66185, 101.661411, 101.661218, 101.661034, 101.660803, 101.660673, 101.660461, 101.660343, 101.659956, 101.659848, 101.659531]}, "small_jump": {"t": [0.0, 4.0, 8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0, 36.0, 40.0, 44.0, 48.0, 52.0, 56.0, 60.0, 64.0, 68.0, 72.0, 76.0, 80.0, 84.0, 88.0, 92.0, 96.0, 100.0, 104.0, 108.0, 112.0, 116.0, 120.0, 124.0, 128.0, 132.0, 136.0, 140.0, 144.0, 148.0, 152.0, 156.0, 160.0, 164.0, 168.0, 172.0, 176.0, 180.0, 184.0, 188.0, 192.0, 196.0, 200.0, 204.0, 208.0, 212.0, 216.0, 220.0, 224.0, 228.0, 232.0, 236.0, 240.0, 244.0, 248.0, 252.0, 256.0, 260.0, 264.0, 268.0, 272.0, 276.0, 280.0, 284.0, 288.0, 292.0, 296.0, 300.0, 304.0, 308.0, 312.0, 316.0, 320.0, 324.0, 328.0, 332.0, 336.0, 340.0, 344.0, 348.0, 352.0, 356.0, 360.0, 364.0, 368.0, 372.0, 376.0, 380.0, 384.0, 388.0, 392.0, 396.0, 400.0, 404.0, 408.0, 412.0, 416.0, 420.0, 424.0, 428.0, 432.0, 436.0, 440.0, 444.0, 448.0, 452.0, 456.0, 460.0, 464.0, 468.0, 472.0, 476.0, 480.0, 484.0, 488.0, 492.0, 496.0, 500.0, 504.0, 508.0, 512.0, 516.0, 520.0, 524.0, 528.0, 532.0, 536.0, 540.0, 544.0, 548.0, 552.0, 556.0, 560.0, 564.0, 568.0, 572.0, 576.0, 580.0, 584.0, 588.0, 592.0, 596.0, 600.0, 604.0, 608.0, 612.0, 616.0, 620.0, 624.0, 628.0, 632.0, 636.0, 640.0, 644.0, 648.0, 652.0, 656.0, 660.0, 664.0, 668.0, 672.0, 676.0, 680.0, 684.0, 688.0, 692.0, 696.0, 700.0, 704.0, 708.0, 712.0, 716.0, 720.0, 724.0, 728.0, 732.0, 736.0, 740.0, 744.0, 748.0, 752.0, 756.0, 760.0, 764.0, 768.0, 772.0, 776.0, 780.0, 784.0, 788.0, 792.0, 796.0, 800.0, 804.0, 808.0, 812.0, 816.0, 820.0, 824.0, 828.0, 832.0, 836.0, 840.0, 844.0, 848.0, 852.0, 856.0, 860.0, 864.0, 868.0, 872.0, 876.0, 880.0, 884.0, 888.0, 892.0, 896.0, 900.0, 904.0, 908.0, 912.0, 916.0, 920.0, 924.0, 928.0, 932.0, 936.0, 940.0, 944.0, 948.0, 952.0, 956.0, 960.0, 964.0, 968.0, 972.0, 976.0, 980.0, 984.0, 988.0, 992.0, 996.0, 1000.0, 1004.0, 1008.0, 1012.0, 1016.0, 1020.0, 1024.0, 1028.0, 1032.0, 1036.0, 1040.0, 1044.0, 1048.0, 1052.0, 1056.0, 1060.0, 1064.0, 1068.0, 1072.0, 1076.0, 1080.0, 1084.0, 1088.0, 1092.0, 1096.0, 1100.0, 1104.0, 1108.0, 1112.0, 1116.0, 1120.0, 1124.0, 1128.0, 1132.0, 1136.0, 1140.0, 1144.0, 1148.0, 1152.0, 1156.0, 1160.0, 1164.0, 1168.0, 1172.0, 1176.0, 1180.0, 1184.0, 1188.0, 1192.0, 1196.0, 1200.0, 1204.0, 1208.0, 1212.0, 1216.0, 1220.0, 1224.0, 1228.0, 1232.0, 1236.0, 1240.0, 1244.0, 1248.0, 1252.0, 1256.0, 1260.0, 1264.0, 1268.0, 1272.0, 1276.0, 1280.0, 1284.0, 1288.0, 1292.0, 1296.0, 1300.0, 1304.0, 1308.0], "lat": [5.4141, 5.414076, 5.414117, 5.414101, 5.414142, 5.41417, 5.414113, 5.414052, 5.414075, 5.414101, 5.414092, 5.414089, 5.414073, 5.414065, 5.414102, 5.414096, 5.414115, 5.414103, 5.414108, 5.414097, 5.41408, 5.414114, 5.414084, 5.414107, 5.414121, 5.41408, 5.414123, 5.414131, 5.414113, 5.41397, 5.414057, 5.414018, 5.414051, 5.413998, 5.414018, 5.414055, 5.413992, 5.414021, 5.413993, 5.41399, 5.414037, 5.414014, 5.413992, 5.413962, 5.414022, 5.413996, 5.414022, 5.414002, 5.413997, 5.414024, 5.414047, 5.414165, 5.414118, 5.414148, 5.414179, 5.41413, 5.414155, 5.41416, 5.414159, 5.414117, 5.414158, 5.414136, 5.4141, 5.414109, 5.414133, 5.414186, 5.414133, 5.414103, 5.414074, 5.414091, 5.414188, 5.414164, 5.414148, 5.414195, 5.414216, 5.414243, 5.414162, 5.414183, 5.414205, 5.414195, 5.414155, 5.414202, 5.414175, 5.414201, 5.414188, 5.414203, 5.414148, 5.414179, 5.414176, 5.414201, 5.414152, 5.414294, 5.414275, 5.414272, 5.414255, 5.414283, 5.414205, 5.414213, 5.414112, 5.414121, 5.41405, 5.414005, 5.413974, 5.413936, 5.413889, 5.413842, 5.413788, 5.413738, 5.413651, 5.413603, 5.413459, 5.41338, 5.413327, 5.413319, 5.413253, 5.413259, 5.413257, 5.413256, 5.413269, 5.413218, 5.413253, 5.41321, 5.41329, 5.413246, 5.413231, 5.413261, 5.413275, 5.413271, 5.413223, 5.413223, 5.413154, 5.413191, 5.413148, 5.413133, 5.413189, 5.41313, 5.413199, 5.413181, 5.413174, 5.413166, 5.413163, 5.413208, 5.413184, 5.41317, 5.413098, 5.413094, 5.412995, 5.413005, 5.412944, 5.412936, 5.412912, 5.41262, 5.412631, 5.412561, 5.412543, 5.412463, 5.41244, 5.41238, 5.412304, 5.4123, 5.412198, 5.412163, 5.41212, 5.412075, 5.412042, 5.412018, 5.412048, 5.412024, 5.412031, 5.412023, 5.412062, 5.412034, 5.411834, 5.41182, 5.411881, 5.411869, 5.411828, 5.411792, 5.411881, 5.411781, 5.411817, 5.41183, 5.411887, 5.411843, 5.411843, 5.411884, 5.411824, 5.41182, 5.411855, 5.411834, 5.411827, 5.411748, 5.411823, 5.411785, 5.411798, 5.411806, 5.411744, 5.411772, 5.411787, 5.411794, 5.411774, 5.411775, 5.411771, 5.411786, 5.411781, 5.411768, 5.41176, 5.411782, 5.411789, 5.411806, 5.411795, 5.411764, 5.411731, 5.411772, 5.411868, 5.411835, 5.411826, 5.411829, 5.411825, 5.411843, 5.411833, 5.411857, 5.411775, 5.411793, 5.411807, 5.411817, 5.411822, 5.411814, 5.411803, 5.411837, 5.411828, 5.411872, 5.411841, 5.411874, 5.411845, 5.411826, 5.411847, 5.411874, 5.411886, 5.411892, 5.411899, 5.411857, 5.411853, 5.411853, 5.411856, 5.411859, 5.411907, 5.41185, 5.411838, 5.411868, 5.411826, 5.411838, 5.411856, 5.411922, 5.411905, 5.411922, 5.411917, 5.41195, 5.411923, 5.411955, 5.411922, 5.411887, 5.411892, 5.411911, 5.411952, 5.411871, 5.411874, 5.411906, 5.41192, 5.41184, 5.411843, 5.411801, 5.411806, 5.41171, 5.411513, 5.41151, 5.41144, 5.411419, 5.411353, 5.41137, 5.411313, 5.411299, 5.411242, 5.411186, 5.411187, 5.411163, 5.411083, 5.411073, 5.411008, 5.410987, 5.410952, 5.410913, 5.410695, 5.410667, 5.410658, 5.410673, 5.410645, 5.41069, 5.41069, 5.410654, 5.410664, 5.410713, 5.410669, 5.410617, 5.410693, 5.410645, 5.410642, 5.410674, 5.410668, 5.410717, 5.410712, 5.410735, 5.410739, 5.410703, 5.410729, 5.410734, 5.41069, 5.410752, 5.410703, 5.410709, 5.410696, 5.410704, 5.410757, 5.41069, 5.410721, 5.410685, 5.410725, 5.410716], "lon": [100.3288, 100.328845, 100.328932, 100.328938, 100.328978, 100.329023, 100.329024, 100.329127, 100.329136, 100.329166, 100.329232, 100.3293, 100.329342, 100.32938, 100.3294, 100.329491, 100.32952, 100.329559, 100.329597, 100.32966, 100.329628, 100.329627, 100.32967, 100.329651, 100.329646, 100.3297, 100.329686, 100.329742, 100.329771, 100.330042, 100.330077, 100.3301, 100.330176, 100.330199, 100.330209, 100.330314, 100.330339, 100.330349, 100.330365, 100.330479, 100.330469, 100.330538, 100.330535, 100.330621, 100.330592, 100.330652, 100.330689, 100.330769, 100.330804, 100.330811, 100.330854, 100.331045, 100.331108, 100.33114, 100.331155, 100.331163, 100.33126, 100.331265, 100.331283, 100.33131, 100.331341, 100.331425, 100.331458, 100.331504, 100.331493, 100.331513, 100.331558, 100.331646, 100.331683, 100.331665, 100.331968, 100.331988, 100.332041, 100.332052, 100.332119, 100.332138, 100.332167, 100.332197, 100.332295, 100.332278, 100.332362, 100.332386, 100.332457, 100.332516, 100.332511, 100.332579, 100.332658, 100.332657, 100.33266, 100.332657, 100.332658, 100.332449, 100.332454, 100.332494, 100.332523, 100.332601, 100.332598, 100.332549, 100.332564, 100.332549, 100.332631, 100.332612, 100.332643, 100.332556, 100.332575, 100.332592, 100.332594, 100.332583, 100.332604, 100.332621, 100.332537, 100.332537, 100.332569, 100.332538, 100.332575, 100.332527, 100.332534, 100.332504, 100.332405, 100.332382, 100.332346, 100.332355, 100.332294, 100.332264, 100.33224, 100.332174, 100.332159, 100.332137, 100.332091, 100.332042, 100.331833, 100.331824, 100.331762, 100.331719, 100.331685, 100.33168, 100.331641, 100.331597, 100.331576, 100.331514, 100.331484, 100.331454, 100.331463, 100.331404, 100.331395, 100.331441, 100.331435, 100.331431, 100.331385, 100.331448, 100.331413, 100.3314, 100.331414, 100.331422, 100.331415, 100.33141, 100.331422, 100.331408, 100.331412, 100.331418, 100.331384, 100.331402, 100.331436, 100.331415, 100.331398, 100.331421, 100.331355, 100.33141, 100.331403, 100.331418, 100.331373, 100.331419, 100.331537, 100.331599, 100.331677, 100.331712, 100.331746, 100.331772, 100.331865, 100.331884, 100.331923, 100.331989, 100.332031, 100.332013, 100.332086, 100.332136, 100.332172, 100.332203, 100.332247, 100.332274, 100.332314, 100.332522, 100.332592, 100.332603, 100.33264, 100.332666, 100.332754, 100.332751, 100.33279, 100.332845, 100.332921, 100.332906, 100.3329, 100.332957, 100.333008, 100.333062, 100.333069, 100.333047, 100.33312, 100.33318, 100.333181, 100.333201, 100.333236, 100.333234, 100.333557, 100.333519, 100.33358, 100.333609, 100.333629, 100.333656, 100.333712, 100.333773, 100.333802, 100.333838, 100.333908, 100.333945, 100.334005, 100.334033, 100.334003, 100.334119, 100.334174, 100.334423, 100.334458, 100.334535, 100.334537, 100.334578, 100.334611, 100.334679, 100.334726, 100.334753, 100.334773, 100.334759, 100.334747, 100.334772, 100.334749, 100.334776, 100.33477, 100.334739, 100.334775, 100.334825, 100.334865, 100.334922, 100.334903, 100.335161, 100.335192, 100.335268, 100.335305, 100.33534, 100.335355, 100.335451, 100.33544, 100.335478, 100.335544, 100.335609, 100.335644, 100.33569, 100.335732, 100.335727, 100.335759, 100.33578, 100.335757, 100.335741, 100.335782, 100.335711, 100.335851, 100.335846, 100.335854, 100.335826, 100.335825, 100.335806, 100.335821, 100.33582, 100.335815, 100.335829, 100.335878, 100.335853, 100.335821, 100.335855, 100.335811, 100.335817, 100.335848, 100.335817, 100.33595, 100.335904, 100.335883, 100.335834, 100.335796, 100.335745, 100.335698, 100.335646, 100.335634, 100.335539, 100.33549, 100.335456, 100.335429, 100.335415, 100.335349, 100.335273, 100.335214, 100.334999, 100.335003, 100.334933, 100.334968, 100.334917, 100.334954, 100.334935, 100.334903, 100.334827, 100.334798, 100.334746, 100.334713, 100.33466, 100.334625, 100.334602, 100.334557, 100.33444, 100.334382, 100.334409]}, "rotated_replay": {"t": [0.0, 6.0, 12.0, 18.0, 24.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0, 66.0, 72.0, 78.0, 84.0, 90.0, 96.0, 102.0, 108.0, 114.0, 120.0, 126.0, 132.0, 138.0, 144.0, 150.0, 156.0, 162.0, 168.0, 174.0, 180.0, 186.0, 192.0, 198.0, 204.0, 210.0, 216.0, 222.0, 228.0, 234.0, 240.0, 246.0, 252.0, 258.0, 264.0, 270.0, 276.0, 282.0, 288.0, 294.0, 300.0, 306.0, 312.0, 318.0, 324.0, 330.0, 336.0, 342.0, 348.0, 354.0, 360.0, 366.0, 372.0, 378.0, 384.0, 390.0, 396.0, 402.0, 408.0, 414.0, 420.0, 426.0, 432.0, 438.0, 444.0, 450.0, 456.0, 462.0, 468.0, 474.0, 480.0, 486.0, 492.0, 498.0, 504.0, 510.0, 516.0, 522.0, 528.0, 534.0, 540.0, 546.0, 552.0, 558.0, 564.0, 570.0, 576.0, 582.0, 588.0, 594.0, 600.0, 606.0, 612.0, 618.0, 624.0, 630.0, 636.0, 642.0, 648.0, 654.0, 660.0, 666.0, 672.0, 678.0, 684.0, 690.0, 696.0, 702.0, 708.0, 714.0, 720.0, 726.0, 732.0, 738.0, 744.0, 750.0, 756.0, 762.0, 768.0, 774.0, 780.0, 786.0, 792.0, 798.0, 804.0, 810.0, 816.0, 822.0, 828.0, 834.0, 840.0, 846.0, 852.0, 858.0, 864.0, 870.0, 876.0, 882.0, 888.0, 894.0, 900.0, 906.0, 912.0, 918.0, 924.0, 930.0, 936.0, 942.0, 948.0, 954.0, 960.0, 966.0, 972.0, 978.0, 984.0, 990.0, 996.0, 1002.0, 1008.0, 1014.0, 1020.0, 1026.0, 1032.0, 1038.0, 1044.0, 1050.0, 1056.0, 1062.0, 1068.0, 1074.0, 1080.0, 1086.0, 1092.0, 1098.0, 1104.0, 1110.0, 1116.0, 1122.0, 1128.0, 1134.0, 1140.0, 1146.0, 1152.0, 1158.0, 1164.0, 1170.0, 1176.0, 1182.0, 1188.0, 1194.0, 1200.0, 1206.0, 1212.0, 1218.0, 1224.0, 1230.0, 1236.0, 1242.0, 1248.0, 1254.0, 1260.0, 1266.0, 1272.0, 1278.0], "lat": [5.391841, 5.3919, 5.391892, 5.391957, 5.391988, 5.391974, 5.392035, 5.392066, 5.3921, 5.392128, 5.39214, 5.392161, 5.392183, 5.392173, 5.392133, 5.392187, 5.392209, 5.392254, 5.392283, 5.392326, 5.392347, 5.392376, 5.392462, 5.392524, 5.392637, 5.392683, 5.392713, 5.392751, 5.392837, 5.39293, 5.39297, 5.393053, 5.393083, 5.393174, 5.39321, 5.393276, 5.393286, 5.393363, 5.393362, 5.393383, 5.39342, 5.393428, 5.393433, 5.393401, 5.393414, 5.393428, 5.393423, 5.393429, 5.393433, 5.393486, 5.393502, 5.393566, 5.393537, 5.393641, 5.39365, 5.393664, 5.393715, 5.393718, 5.393772, 5.393779, 5.393814, 5.393841, 5.39389, 5.393926, 5.393927, 5.393979, 5.394071, 5.394057, 5.394074, 5.394143, 5.394172, 5.394199, 5.394179, 5.394173, 5.394136, 5.394243, 5.394228, 5.39425, 5.394238, 5.394341, 5.394379, 5.394463, 5.394501, 5.394533, 5.394637, 5.394691, 5.394717, 5.394761, 5.394814, 5.394878, 5.394921, 5.394985, 5.395022, 5.395108, 5.395129, 5.395193, 5.395249, 5.395294, 5.395395, 5.395455, 5.395516, 5.395643, 5.395578, 5.395514, 5.39551, 5.395473, 5.395481, 5.395476, 5.395354, 5.395367, 5.395306, 5.395269, 5.395274, 5.395248, 5.39524, 5.395217, 5.395193, 5.395185, 5.395111, 5.395084, 5.395061, 5.395, 5.394967, 5.394977, 5.394944, 5.394871, 5.394841, 5.394836, 5.394827, 5.394831, 5.394791, 5.394749, 5.394721, 5.394698, 5.394679, 5.394621, 5.39462, 5.394673, 5.394682, 5.394743, 5.394803, 5.394807, 5.394912, 5.394981, 5.395049, 5.395097, 5.395157, 5.395199, 5.395251, 5.395249, 5.395261, 5.395252, 5.395256, 5.395345, 5.395399, 5.395463, 5.395547, 5.395607, 5.395728, 5.395761, 5.395834, 5.395871, 5.396055, 5.396045, 5.39611, 5.396194, 5.396275, 5.396368, 5.39642, 5.396493, 5.396513, 5.396635, 5.396672, 5.396745, 5.396788, 5.396775, 5.396719, 5.396686, 5.396722, 5.396654, 5.396645, 5.396589, 5.396571, 5.396547, 5.396498, 5.396496, 5.396489, 5.396439, 5.39645, 5.396437, 5.39647, 5.39644, 5.396474, 5.396476, 5.396456, 5.396382, 5.396353, 5.396331, 5.396247, 5.396232, 5.396147, 5.396086, 5.396041, 5.395942, 5.395872, 5.395831, 5.395743, 5.395681, 5.395635, 5.39552, 5.395514, 5.395423, 5.395308, 5.395304], "lon": [100.339217, 100.339166, 100.33913, 100.33904, 100.338985, 100.338904, 100.338813, 100.338742, 100.338697, 100.338582, 100.338534, 100.33854, 100.33854, 100.338577, 100.33859, 100.338455, 100.338442, 100.33833, 100.338241, 100.338201, 100.338083, 100.33806, 100.338109, 100.33815, 100.338205, 100.338197, 100.338251, 100.338255, 100.338292, 100.33835, 100.338342, 100.338372, 100.338406, 100.338443, 100.338471, 100.338462, 100.338426, 100.338341, 100.338308, 100.338272, 100.338222, 100.338133, 100.338155, 100.338155, 100.338141, 100.338131, 100.338136, 100.338181, 100.338081, 100.338023, 100.337939, 100.3379, 100.337798, 100.337778, 100.337685, 100.337671, 100.337572, 100.337524, 100.337423, 100.337381, 100.337286, 100.337165, 100.337157, 100.337078, 100.336998, 100.336906, 100.336878, 100.336793, 100.336687, 100.336631, 100.336591, 100.336513, 100.33656, 100.336536, 100.336567, 100.33647, 100.336407, 100.336347, 100.336287, 100.336276, 100.336261, 100.336292, 100.336318, 100.336375, 100.336409, 100.336395, 100.336393, 100.336438, 100.336458, 100.336504, 100.336522, 100.336541, 100.336596, 100.336648, 100.336619, 100.336709, 100.336656, 100.336715, 100.336712, 100.336756, 100.336768, 100.336808, 100.336877, 100.336917, 100.33701, 100.3371, 100.337156, 100.337221, 100.337268, 100.337373, 100.337445, 100.337518, 100.33756, 100.33763, 100.337544, 100.337659, 100.337714, 100.337778, 100.337874, 100.337959, 100.337985, 100.338067, 100.338132, 100.338207, 100.338283, 100.338359, 100.338372, 100.338449, 100.338537, 100.338551, 100.338609, 100.338699, 100.338747, 100.338793, 100.338837, 100.338885, 100.33894, 100.338995, 100.339023, 100.339047, 100.339077, 100.339106, 100.339152, 100.339147, 100.339164, 100.339185, 100.339254, 100.339263, 100.339266, 100.339269, 100.339273, 100.33931, 100.339269, 100.339352, 100.339327, 100.339367, 100.339398, 100.339442, 100.339487, 100.339523, 100.339548, 100.339603, 100.339573, 100.339658, 100.339671, 100.339709, 100.339747, 100.339746, 100.339835, 100.339861, 100.339905, 100.339907, 100.339891, 100.339956, 100.340012, 100.34007, 100.340098, 100.340154, 100.340231, 100.340345, 100.340318, 100.340356, 100.340455, 100.340529, 100.34053, 100.340611, 100.340668, 100.340716, 100.340777, 100.34076, 100.340721, 100.340726, 100.340716, 100.340749, 100.340766, 100.340833, 100.340916, 100.340955, 100.340997, 100.340939, 100.340913, 100.340855, 100.340854, 100.340876, 100.340788, 100.34074, 100.340755, 100.340669, 100.340692, 100.340621, 100.34059, 100.340572, 100.340514, 100.340528]}, "short_walk": {"t": [0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 100.0, 105.0, 110.0, 115.0, 120.0, 125.0, 130.0, 135.0, 140.0, 145.0, 150.0, 155.0, 160.0, 165.0, 170.0, 175.0, 180.0, 185.0, 190.0, 195.0, 200.0, 205.0, 210.0, 215.0, 220.0, 225.0, 230.0, 235.0, 240.0, 245.0], "lat": [5.4141, 5.414107, 5.414101, 5.414089, 5.414126, 5.414098, 5.414108, 5.414111, 5.414102, 5.41411, 5.414102, 5.414097, 5.414112, 5.414076, 5.414106, 5.414194, 5.414255, 5.414318, 5.41439, 5.414429, 5.414468, 5.414426, 5.414454, 5.414449, 5.41459, 5.414589, 5.414646, 5.414718, 5.41478, 5.414835, 5.414884, 5.414923, 5.414973, 5.41498, 5.414988, 5.414994, 5.415025, 5.415013, 5.414989, 5.415019, 5.41505, 5.414979, 5.415005, 5.415029, 5.414991, 5.414997, 5.415005, 5.414958, 5.415025, 5.415017], "lon": [100.3288, 100.328868, 100.328935, 100.328976, 100.329051, 100.329087, 100.329179, 100.329243, 100.329295, 100.329401, 100.329445, 100.329476, 100.329579, 100.329643, 100.329726, 100.329707, 100.329727, 100.329707, 100.329715, 100.329679, 100.329697, 100.3297, 100.329649, 100.329662, 100.329687, 100.32974, 100.329714, 100.329691, 100.329725, 100.329731, 100.329691, 100.329689, 100.329709, 100.329755, 100.329842, 100.329876, 100.329936, 100.329957, 100.330053, 100.330044, 100.330122, 100.330198, 100.330269, 100.330321, 100.330352, 100.330393, 100.330469, 100.330535, 100.330573, 100.330617]}};
+const REGISTRY = [{"account": "sim-account-1", "signature": [[-0.6738, -0.11524], [-0.8046, -0.15188], [-0.94038, -0.1173], [-1.05388, -0.14073], [-1.12109, -0.04775], [-1.11175, 0.08351], [-1.11352, 0.2174], [-1.09736, 0.35099], [-1.10606, 0.38999], [-1.11617, 0.43154], [-1.09984, 0.56917], [-1.03918, 0.63859], [-0.91516, 0.63803], [-0.79817, 0.63729], [-0.66814, 0.64529], [-0.52888, 0.64489], [-0.38739, 0.63328], [-0.35823, 0.52056], [-0.37631, 0.39259], [-0.36983, 0.26406], [-0.37732, 0.12492], [-0.37153, -0.00226], [-0.34056, -0.13361], [-0.37198, -0.24498], [-0.35857, -0.37835], [-0.37287, -0.51508], [-0.35746, -0.65457], [-0.35776, -0.6595], [-0.36815, -0.76404], [-0.36525, -0.89944], [-0.35479, -1.0397], [-0.29135, -1.09145], [-0.17806, -1.08058], [-0.03684, -1.08584], [0.10342, -1.0967], [0.23674, -1.08216], [0.36593, -1.09019], [0.39169, -1.08804], [0.43563, -1.01175], [0.44739, -0.87251], [0.43656, -0.73549], [0.4327, -0.61443], [0.43156, -0.48779], [0.43223, -0.3548], [0.43157, -0.21522], [0.44585, -0.07861], [0.44019, 0.05368], [0.42485, 0.1872], [0.44905, 0.29565], [0.43826, 0.41353], [0.43777, 0.53674], [0.45452, 0.58518], [0.58763, 0.60707], [0.72578, 0.58601], [0.85041, 0.61787], [0.9822, 0.60288], [1.08116, 0.60847], [1.19589, 0.6024], [1.33168, 0.61172], [1.44977, 0.62135], [1.42415, 0.74494], [1.44256, 0.8649], [1.44715, 1.00217], [1.42789, 1.12613]]}, {"account": "sim-account-2", "signature": [[-0.21173, 1.80803], [-0.10111, 1.78581], [0.00634, 1.75784], [-0.01624, 1.62883], [0.00388, 1.50828], [0.00443, 1.37671], [0.01442, 1.25082], [0.02101, 1.11971], [-0.00101, 0.99941], [-0.00717, 0.87327], [-0.08461, 0.85776], [-0.21366, 0.85912], [-0.34525, 0.85217], [-0.47615, 0.84337], [-0.60551, 0.85085], [-0.73547, 0.84901], [-0.84821, 0.822], [-0.82232, 0.6931], [-0.83346, 0.56201], [-0.83497, 0.43053], [-0.83433, 0.30797], [-0.82886, 0.17793], [-0.81954, 0.04997], [-0.82068, 0.00709], [-0.84094, -0.11938], [-0.79812, -0.23959], [-0.66709, -0.24571], [-0.53742, -0.24368], [-0.409, -0.22769], [-0.29592, -0.24866], [-0.17611, -0.24027], [-0.05792, -0.254], [0.04276, -0.28949], [0.03786, -0.41869], [0.04811, -0.54602], [0.04253, -0.67087], [0.04421, -0.79941], [0.04028, -0.92739], [0.04787, -1.05805], [0.10641, -1.13583], [0.23451, -1.14357], [0.35784, -1.12344], [0.46245, -1.14605], [0.53491, -1.15403], [0.66191, -1.13094], [0.79174, -1.12898], [0.90345, -1.08765], [0.86167, -0.9677], [0.88587, -0.84215], [0.87362, -0.71278], [0.87324, -0.58248], [0.86622, -0.45391], [0.88914, -0.33804], [0.85758, -0.23717], [0.75195, -0.25792], [0.71823, -0.25538], [0.58905, -0.26163], [0.45861, -0.25387], [0.34717, -0.24709], [0.22143, -0.24514], [0.09479, -0.26786], [-0.03305, -0.25315], [-0.15443, -0.24932], [-0.2852, -0.26664]]}, {"account": "sim-account-3", "signature": [[0.08461, 1.67893], [0.1015, 1.59194], [0.11178, 1.50002], [0.10711, 1.41556], [0.09068, 1.32656], [0.0932, 1.24161], [0.01805, 1.24113], [-0.06646, 1.24472], [-0.15603, 1.24757], [-0.1554, 1.23437], [-0.20014, 1.25639], [-0.28697, 1.23222], [-0.37591, 1.25453], [-0.42197, 1.18404], [-0.42786, 1.09099], [-0.42629, 1.00026], [-0.41883, 0.90566], [-0.42388, 0.81162], [-0.4259, 0.72146], [-0.41709, 0.63858], [-0.42735, 0.54771], [-0.41435, 0.45365], [-0.42672, 0.36217], [-0.41897, 0.26865], [-0.42151, 0.17786], [-0.4169, 0.09022], [-0.42233, 0.02005], [-0.42667, -0.06837], [-0.43724, -0.15676], [-0.43235, -0.23002], [-0.41558, -0.29054], [-0.336, -0.29616], [-0.2995, -0.29506], [-0.22972, -0.29732], [-0.14307, -0.29896], [-0.06858, -0.30074], [0.0247, -0.30455], [0.11164, -0.2804], [0.2023, -0.29342], [0.29455, -0.30142], [0.38379, -0.29796], [0.47461, -0.29229], [0.55878, -0.31721], [0.56283, -0.39344], [0.55822, -0.47979], [0.55786, -0.56776], [0.55456, -0.66134], [0.559, -0.75139], [0.5661, -0.83645], [0.56484, -0.9275], [0.56723, -1.01367], [0.56963, -1.10317], [0.569, -1.18912], [0.5057, -1.23129], [0.41681, -1.22825], [0.39525, -1.23421], [0.34201, -1.22237], [0.25397, -1.22628], [0.16902, -1.22071], [0.08976, -1.21559], [0.00454, -1.23944], [-0.08903, -1.23012], [-0.17501, -1.22226], [-0.25994, -1.22314]]}, {"account": "sim-account-4", "signature": [[0.00796, -0.65018], [-0.01178, -0.59138], [-0.00438, -0.52687], [0.00464, -0.3966], [-0.01216, -0.26523], [0.00491, -0.12686], [-0.09107, -0.09627], [-0.21876, -0.09045], [-0.36075, -0.07601], [-0.46937, -0.08632], [-0.60968, -0.075], [-0.67895, -0.16404], [-0.66168, -0.27508], [-0.65289, -0.40857], [-0.66254, -0.54483], [-0.64805, -0.68433], [-0.66715, -0.81576], [-0.6287, -0.9168], [-0.49785, -0.94275], [-0.37601, -0.92156], [-0.23276, -0.92105], [-0.20225, -0.92436], [-0.06666, -0.93161], [0.07239, -0.93409], [0.17965, -0.91369], [0.30713, -0.93153], [0.4487, -0.92365], [0.57552, -0.92086], [0.70561, -0.93353], [0.83916, -0.93115], [0.83014, -0.7888], [0.82202, -0.64439], [0.82956, -0.55845], [0.81133, -0.46358], [0.81694, -0.32906], [0.71849, -0.30889], [0.58643, -0.31091], [0.45025, -0.31982], [0.30641, -0.32187], [0.19763, -0.32004], [0.05797, -0.32531], [-0.08009, -0.29375], [-0.07719, -0.18098], [-0.0615, -0.0442], [-0.05487, 0.09657], [-0.07809, 0.15799], [-0.0822, 0.16696], [-0.05226, 0.30248], [-0.06434, 0.43543], [-0.07754, 0.57755], [-0.07053, 0.70434], [-0.06787, 0.8493], [-0.06978, 0.99244], [-0.06594, 1.12914], [-0.06779, 1.25237], [-0.08033, 1.37708], [-0.06256, 1.49797], [-0.08011, 1.63557], [-0.06899, 1.76174], [-0.07426, 1.84791], [-0.06237, 1.95099], [-0.06807, 2.07285], [-0.12492, 2.15958], [-0.22781, 2.16225]]}, {"account": "sim-account-5", "signature": [[0.62486, 0.71441], [0.70874, 0.71789], [0.79996, 0.72349], [0.87584, 0.72436], [0.95082, 0.72015], [1.03421, 0.7265], [1.06717, 0.66471], [1.06872, 0.58968], [1.07438, 0.51172], [1.0816, 0.43357], [1.07881, 0.35296], [1.07129, 0.28766], [1.07564, 0.23518], [1.07347, 0.15912], [1.05712, 0.07344], [1.07469, -0.0026], [1.06196, -0.09212], [1.0704, -0.17633], [1.07844, -0.24462], [1.06976, -0.32352], [0.99396, -0.33236], [0.90467, -0.33343], [0.8231, -0.32139], [0.77744, -0.34179], [0.69568, -0.33386], [0.61125, -0.33869], [0.53996, -0.33426], [0.46377, -0.32246], [0.38748, -0.33417], [0.30125, -0.32861], [0.23341, -0.3399], [0.142, -0.34328], [0.07133, -0.34535], [-0.01708, -0.33596], [-0.05663, -0.3353], [-0.13756, -0.34033], [-0.20602, -0.34921], [-0.27938, -0.33764], [-0.35878, -0.33467], [-0.4098, -0.32262], [-0.49023, -0.33928], [-0.57386, -0.33836], [-0.66479, -0.33504], [-0.75066, -0.34571], [-0.81769, -0.32943], [-0.90385, -0.3329], [-0.98922, -0.32394], [-1.07344, -0.33522], [-1.10524, -0.34166], [-1.19401, -0.32373], [-1.21539, -0.24259], [-1.2109, -0.16718], [-1.21473, -0.09443], [-1.19807, -0.00932], [-1.21413, 0.04095], [-1.2017, 0.12128], [-1.20726, 0.19482], [-1.20709, 0.28336], [-1.21495, 0.36099], [-1.1953, 0.42149], [-1.20537, 0.49238], [-1.20324, 0.56855], [-1.20893, 0.60081], [-1.21786, 0.68379]]}, {"account": "sim-account-original", "signature": [[1.16685, 0.61693], [1.05867, 0.63078], [0.95446, 0.6109], [0.84586, 0.61584], [0.80429, 0.53716], [0.80582, 0.43132], [0.81394, 0.36892], [0.8236, 0.33611], [0.80612, 0.22799], [0.81084, 0.13284], [0.80954, 0.02923], [0.81065, -0.07585], [0.8193, -0.18256], [0.81575, -0.29118], [0.81783, -0.39836], [0.8055, -0.50291], [0.81558, -0.60778], [0.81032, -0.71329], [0.8031, -0.7428], [0.82325, -0.84591], [0.78965, -0.92897], [0.68552, -0.94713], [0.5833, -0.93458], [0.47619, -0.95148], [0.37517, -0.95071], [0.27185, -0.91651], [0.1932, -0.92689], [0.0867, -0.9389], [-0.02118, -0.95748], [-0.08911, -0.91497], [-0.06695, -0.81776], [-0.09396, -0.71247], [-0.06058, -0.62669], [-0.08132, -0.52033], [-0.08438, -0.41349], [-0.07397, -0.38403], [-0.08117, -0.27498], [-0.07655, -0.16545], [-0.0684, -0.0575], [-0.07494, 0.04611], [-0.05541, 0.14453], [-0.08708, 0.2484], [-0.07131, 0.35289], [-0.06965, 0.4598], [-0.10826, 0.54715], [-0.21618, 0.5523], [-0.32407, 0.54853], [-0.43232, 0.55614], [-0.5282, 0.54482], [-0.52986, 0.54367], [-0.62454, 0.54229], [-0.7339, 0.54505], [-0.84202, 0.55623], [-0.94337, 0.56039], [-1.04136, 0.52865], [-1.13344, 0.56311], [-1.2347, 0.54825], [-1.33728, 0.55404], [-1.44374, 0.54536], [-1.55118, 0.54583], [-1.57343, 0.63388], [-1.59084, 0.73299], [-1.57449, 0.83179], [-1.5637, 0.93076]]}];
+let animals = [{"name": "Milo", "months_funded": 2, "snapshot_eligible": true, "species": "cat", "age_years": 6, "shelter": "Shelter A", "days_waiting": 214, "cost_gap_rm": 420, "urgency": 4, "views": 310, "long_stay_risk": 0.4212}, {"name": "Bella", "months_funded": 0, "snapshot_eligible": true, "species": "dog", "age_years": 1, "shelter": "Shelter A", "days_waiting": 23, "cost_gap_rm": 150, "urgency": 2, "views": 2400, "long_stay_risk": 0.2331}, {"name": "Kopi", "months_funded": 3, "snapshot_eligible": true, "species": "dog", "age_years": 9, "shelter": "Shelter B", "days_waiting": 342, "cost_gap_rm": 560, "urgency": 5, "views": 190, "long_stay_risk": 0.7042}, {"name": "Luna", "months_funded": 1, "snapshot_eligible": true, "species": "cat", "age_years": 2, "shelter": "Shelter B", "days_waiting": 67, "cost_gap_rm": 210, "urgency": 3, "views": 1250, "long_stay_risk": 0.4292}, {"name": "Rocky", "months_funded": 2, "snapshot_eligible": true, "species": "dog", "age_years": 4, "shelter": "Shelter C", "days_waiting": 158, "cost_gap_rm": 380, "urgency": 4, "views": 520, "long_stay_risk": 0.3675}, {"name": "Mimi", "months_funded": 4, "snapshot_eligible": true, "species": "cat", "age_years": 11, "shelter": "Shelter C", "days_waiting": 401, "cost_gap_rm": 610, "urgency": 5, "views": 140, "long_stay_risk": 0.7057}, {"name": "Coco", "months_funded": 0, "snapshot_eligible": true, "species": "dog", "age_years": 0.5, "shelter": "Shelter A", "days_waiting": 12, "cost_gap_rm": 180, "urgency": 2, "views": 3100, "long_stay_risk": 0.1131}, {"name": "Oreo", "months_funded": 1, "snapshot_eligible": true, "species": "cat", "age_years": 3, "shelter": "Shelter B", "days_waiting": 119, "cost_gap_rm": 260, "urgency": 3, "views": 760, "long_stay_risk": 0.3657}, {"name": "Bruno", "months_funded": 3, "snapshot_eligible": true, "species": "dog", "age_years": 7, "shelter": "Shelter C", "days_waiting": 267, "cost_gap_rm": 470, "urgency": 4, "views": 280, "long_stay_risk": 0.5177}, {"name": "Snowy", "months_funded": 0, "snapshot_eligible": false, "species": "cat", "age_years": 1, "shelter": "Shelter A", "days_waiting": 41, "cost_gap_rm": 130, "urgency": 1, "views": 1980, "long_stay_risk": 0.0976}];
+const LONGSTAY = {"intercept": -1.664176, "coef": {"age_months_cap": -0.0251, "log_age": 0.714523, "is_young": -0.492869, "is_senior": 0.761845, "quantity": 0.193575, "fee_log": 0.046344, "fee_zero": -0.094497, "photo_amt_cap": -0.100269, "video_amt": 0.055556, "desc_len_log": -0.082695, "has_name": -0.259762, "mixed_breed": -0.297478, "color_count": -0.068435, "breed1_freq_log": 0.179633, "breed2_freq_log": 0.062829, "Type_1": -0.102815, "Type_2": -0.111974, "Gender_1": -0.186731, "Gender_2": -0.022813, "Gender_3": -0.005245, "MaturitySize_1": 0.217197, "MaturitySize_2": 0.273628, "MaturitySize_3": 0.141445, "MaturitySize_4": -0.847059, "FurLength_1": 0.187873, "FurLength_2": 0.105075, "FurLength_3": -0.507737, "Vaccinated_1": 0.000476, "Vaccinated_2": -0.085977, "Vaccinated_3": -0.129289, "Dewormed_1": -0.156085, "Dewormed_2": 0.092255, "Dewormed_3": -0.150959, "Sterilized_1": 0.041066, "Sterilized_2": -0.471389, "Sterilized_3": 0.215534, "Health_1": -0.36398, "Health_2": -0.051093, "Health_3": 0.200284, "Color1_1": 0.182031, "Color1_2": 0.119008, "Color1_3": -0.074186, "Color1_4": 0.117863, "Color1_5": -0.250432, "Color1_6": -0.058147, "Color1_7": -0.250926, "State_41324": 0.593328, "State_41325": 0.018326, "State_41326": -0.391664, "State_41327": 0.008303, "State_41330": -0.062549, "State_41332": 0.200709, "State_41336": -0.510203, "State_41401": -0.165793, "State_other": 0.094754}, "defaults": {"breed1_freq_log": 8.1984, "breed2_freq_log": 0.0, "desc_len_log": 5.4765, "color_count": 2.0, "cat_defaults": {"Type": "1", "Gender": "2", "MaturitySize": "2", "FurLength": "1", "Vaccinated": "2", "Dewormed": "1", "Sterilized": "2", "Health": "1", "Color1": "1", "State": "41326"}, "state_default_name": "Selangor (modal state in starter data)"}, "label": "P(AdoptionSpeed==4) starter-trained, Platt-calibrated on grouped OOF"};
+const DAILY_CAP_KM = 5, PER_ANIMAL_CAP = 400, PER_SHELTER_CAP = 900;
+let creditedToday = 0, sessionKm = 0, sessionEarned = 0;
+const $ = id => document.getElementById(id);
+const fmtRM = v => "RM " + v.toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ---------- feature extraction (mirrors pawmiles_core.py) ---------- */
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371000, rad=d=>d*Math.PI/180;
+  const dp=rad(lat2-lat1), dl=rad(lon2-lon1);
+  const a=Math.sin(dp/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dl/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function percentile(arr,q){
+  const s=[...arr].sort((a,b)=>a-b);
+  const idx=(s.length-1)*q, lo=Math.floor(idx), hi=Math.ceil(idx);
+  return s[lo]+(s[hi]-s[lo])*(idx-lo);
+}
+function extractFeatures(t,lat,lon){
+  const n=t.length, seg=[],dts=[],v=[];
+  for(let i=0;i<n-1;i++){
+    const d=haversine(lat[i],lon[i],lat[i+1],lon[i+1]);
+    const dt=Math.max(t[i+1]-t[i],0.1);
+    seg.push(d); dts.push(dt); v.push(d/dt);
+  }
+  const dist=seg.reduce((a,b)=>a+b,0), dur=t[n-1]-t[0];
+  const accel=[]; for(let i=0;i<v.length-1;i++) accel.push(Math.abs(v[i+1]-v[i])/dts[i+1]);
+  const meanLat=lat.reduce((a,b)=>a+b,0)/n, cosLat=Math.cos(meanLat*Math.PI/180);
+  const angs=[];
+  for(let i=0;i<seg.length;i++) if(seg[i]>2)
+    angs.push(Math.atan2(lat[i+1]-lat[i],(lon[i+1]-lon[i])*cosLat));
+  let turn=0;
+  if(angs.length>2){ let s=0;
+    for(let i=0;i<angs.length-1;i++){let d=Math.abs(angs[i+1]-angs[i]);
+      s+=Math.min(d,2*Math.PI-d);}
+    turn=s/(angs.length-1);
+  }
+  const net=haversine(lat[0],lon[0],lat[n-1],lon[n-1]);
+  const xm=lon.map(x=>(x-lon[0])*111320*cosLat), ym=lat.map(y=>(y-lat[0])*111320);
+  const k=5; let smooth=dist;
+  if(n>k){
+    const sm=a=>a.map((_,i)=>{let s=0;for(let j=i-2;j<=i+2;j++)
+      s+=(j>=0&&j<a.length)?a[j]:0;return s/k;});
+    const xs=sm(xm),ys=sm(ym); smooth=0;
+    for(let i=0;i<n-1;i++) smooth+=Math.hypot(xs[i+1]-xs[i],ys[i+1]-ys[i]);
+  }
+  const seen=new Map(); let dup=0;
+  for(let i=0;i<n;i++){
+    const key=lat[i].toFixed(6)+","+lon[i].toFixed(6);
+    if(seen.has(key)&&i-seen.get(key)>2) dup++;
+    if(!seen.has(key)) seen.set(key,i);
+  }
+  let pauses=0,run=0;
+  for(let i=0;i<v.length;i++){
+    if(v[i]<0.3) run+=dts[i];
+    else { if(run>=10) pauses++; run=0; }
+  }
+  if(run>=10) pauses++;
+  const mean=v.reduce((a,b)=>a+b,0)/v.length;
+  const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length);
+  // Payout integrity: cap every segment at 3 m/s so teleport jumps earn
+  // ~nothing even if the classifier misses them (mirrors pawmiles_core.py).
+  const verifiedKm=seg.reduce((a,d,i)=>a+Math.min(d,3.0*dts[i]),0)/1000;
+  return {
+    duration_min:dur/60, distance_km:dist/1000, verified_km:verifiedKm,
+    mean_speed:mean,
+    p50_speed:percentile(v,.5), p90_speed:percentile(v,.9),
+    max_speed:Math.max(...v),
+    frac_speed_gt3:v.filter(x=>x>3).length/v.length,
+    frac_pause:v.filter(x=>x<0.3).length/v.length,
+    speed_cv:sd/Math.max(mean,.01),
+    accel_p90:accel.length?percentile(accel,.9):0,
+    turn_rate:turn, straightness:net/Math.max(dist,1),
+    jitter_ratio:dist/Math.max(smooth,1), dup_frac:dup/n,
+    pauses_per_km:pauses/Math.max(dist/1000,.05)
+  };
+}
+const REASON_LABELS={
+  max_speed:"peak speed far above dog-walking pace",
+  mean_speed:"average speed too high for a dog walk",
+  p50_speed:"typical speed too high for a dog walk",
+  p90_speed:"sustained speed too high for a dog walk",
+  frac_speed_gt3:"large share of the track faster than 3 m/s",
+  jitter_ratio:"GPS jitter inflates the distance (path much longer than smoothed path)",
+  dup_frac:"repeated identical GPS points (replayed track)",
+  speed_cv:"speed pattern unlike a natural walk",
+  straightness:"route shape unlike a dog walk",
+  frac_pause:"pause pattern typical of sniffing stops",
+  pauses_per_km:"regular sniffing pauses",
+  turn_rate:"natural wandering heading changes",
+  accel_p90:"acceleration pattern",
+  distance_km:"distance", duration_min:"duration"
+};
+function scoreTrack(f){
+  let z=MODEL.intercept; const contrib=[];
+  MODEL.features.forEach((name,i)=>{
+    const c=MODEL.coef[i]*(f[name]-MODEL.mean[i])/MODEL.scale[i];
+    z+=c; contrib.push({name,c});
+  });
+  const p=1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));
+  contrib.sort((a,b)=>Math.abs(b.c)-Math.abs(a.c));
+  return {p,contrib};
+}
+
+
+/* ---------- rule layer (mirrors rule_layer.py) ---------- */
+function toXY(t,lat,lon){
+  const meanLat=lat.reduce((a,b)=>a+b,0)/lat.length;
+  const cosLat=Math.cos(meanLat*Math.PI/180);
+  return {x:lon.map(v=>(v-lon[0])*111320*cosLat),
+          y:lat.map(v=>(v-lat[0])*111320)};
+}
+function privacyTrim(t,lat,lon,trimM=200){
+  const {x,y}=toXY(t,lat,lon), cum=[0];
+  for(let i=0;i<x.length-1;i++) cum.push(cum[i]+Math.hypot(x[i+1]-x[i],y[i+1]-y[i]));
+  const total=cum[cum.length-1], trim=Math.min(trimM,total*0.25);
+  const shortWalk=total<400;
+  let idx=cum.map((c,i)=>i).filter(i=>cum[i]>=trim&&cum[i]<=total-trim);
+  if(idx.length<5) idx=cum.map((c,i)=>i).slice(Math.floor(cum.length/4),Math.floor(3*cum.length/4));
+  return {t:idx.map(i=>t[i]),lat:idx.map(i=>lat[i]),lon:idx.map(i=>lon[i]),
+    info:{points_before:t.length,points_after:idx.length,
+      points_removed:t.length-idx.length,
+      distance_before_km:+(total/1000).toFixed(3),
+      distance_after_km:+((cum[idx[idx.length-1]]-cum[idx[0]])/1000).toFixed(3),
+      trim_m_each_end:+trim.toFixed(1), short_walk:shortWalk,
+      retained_fraction:total?+((cum[idx[idx.length-1]]-cum[idx[0]])/total).toFixed(3):0,
+      policy:shortWalk?"short walk (<400 m): proportional trim, max 25% each end, endpoints never stored/shared, credit only the retained middle"
+                      :"standard trim: first/last 200 m removed"}};
+}
+function cleanJumps(t,x,y){
+  x=[...x]; y=[...y]; const jumps=[]; let vel=[0,0];
+  for(let i=0;i<t.length-1;i++){
+    const dt=Math.max(t[i+1]-t[i],0.1);
+    const dv=[x[i+1]-x[i],y[i+1]-y[i]], d=Math.hypot(...dv), v=d/dt;
+    if(d>Math.max(12,2.6*dt)&&v>2.6){
+      const jv=[dv[0]-vel[0]*dt,dv[1]-vel[1]*dt], jm=Math.hypot(...jv);
+      if(jm>7){
+        for(let k=i+1;k<x.length;k++){x[k]-=jv[0];y[k]-=jv[1];}
+        jumps.push({index:i,jump_m:+jm.toFixed(1),segment_m:+d.toFixed(1),
+                    segment_speed:+v.toFixed(2)});
+        continue;
+      }
+    }
+    const inst=[dv[0]/dt,dv[1]/dt];
+    if(Math.hypot(...inst)<3) vel=[0.7*vel[0]+0.3*inst[0],0.7*vel[1]+0.3*inst[1]];
+  }
+  return {x,y,jumps};
+}
+function creditedKm(t,lat,lon){
+  let {x,y}=toXY(t,lat,lon);
+  let claimed=0; for(let i=0;i<x.length-1;i++) claimed+=Math.hypot(x[i+1]-x[i],y[i+1]-y[i]);
+  const cleaned=cleanJumps(t,x,y); x=cleaned.x; y=cleaned.y;
+  let cleanedRaw=0; for(let i=0;i<x.length-1;i++) cleanedRaw+=Math.hypot(x[i+1]-x[i],y[i+1]-y[i]);
+  const endpoint=idx=>{const lo=Math.max(0,idx-1),hi=Math.min(t.length,idx+2);
+    let ax=0,ay=0; for(let k=lo;k<hi;k++){ax+=x[k];ay+=y[k];}
+    return [ax/(hi-lo),ay/(hi-lo)];};
+  let creditedM=0,blockEstimateM=0,blocks=0,capped=0,start=0;
+  for(let i=1;i<=t.length;i++){
+    if(i===t.length||t[i]-t[start]>=15){
+      const dtB=Math.max(t[i-1]-t[start],0.1);
+      const [ax,ay]=endpoint(start),[bx,by]=endpoint(i-1);
+      const disp=Math.hypot(bx-ax,by-ay);
+      const estimate=disp*0.93;
+      if(estimate>2.4*dtB) capped++;
+      blockEstimateM+=estimate;
+      creditedM+=Math.min(estimate,2.4*dtB); blocks++;
+      start=i-1; if(i===t.length) break;
+    }
+  }
+  return {credited_km:creditedM/1000,claimed_km:claimed/1000,
+    diag:{jump_count:cleaned.jumps.length,
+      jump_total_m:+cleaned.jumps.reduce((s,j)=>s+j.jump_m,0).toFixed(1),
+      blocks,speed_capped_blocks:capped,
+      jump_removed_m:+(claimed-cleanedRaw).toFixed(1),
+      noise_deduction_m:+(cleanedRaw-blockEstimateM).toFixed(1),
+      pace_cap_deduction_m:+(blockEstimateM-creditedM).toFixed(1)}};
+}
+function shapeSignature(t,lat,lon,n=64){
+  const {x,y}=toXY(t,lat,lon),cum=[0];
+  for(let i=0;i<x.length-1;i++) cum.push(cum[i]+Math.hypot(x[i+1]-x[i],y[i+1]-y[i]));
+  const total=cum[cum.length-1]; if(total<50) return null;
+  const interp=(arr,target)=>{let i=1;while(i<cum.length-1&&cum[i]<target)i++;
+    const f=(target-cum[i-1])/Math.max(cum[i]-cum[i-1],1e-9);
+    return arr[i-1]+f*(arr[i]-arr[i-1]);};
+  let pts=[]; for(let k=0;k<n;k++){const tg=total*k/(n-1);
+    pts.push([interp(x,tg),interp(y,tg)]);}
+  const mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+  pts=pts.map(p=>[p[0]-mx,p[1]-my]);
+  const rms=Math.sqrt(pts.reduce((s,p)=>s+p[0]**2+p[1]**2,0)/n);
+  return rms<1e-6?null:pts.map(p=>[p[0]/rms,p[1]/rms]);
+}
+function shapeSimilarity(a,b){
+  if(!a||!b) return 0;
+  let dot=0,cross=0;
+  for(let i=0;i<a.length;i++){dot+=a[i][0]*b[i][0]+a[i][1]*b[i][1];
+    cross+=b[i][0]*a[i][1]-b[i][1]*a[i][0];}
+  const th=Math.atan2(cross,dot),c=Math.cos(th),s=Math.sin(th);
+  let se=0; for(let i=0;i<a.length;i++){
+    const rx=c*b[i][0]-s*b[i][1],ry=s*b[i][0]+c*b[i][1];
+    se+=(rx-a[i][0])**2+(ry-a[i][1])**2;}
+  return Math.max(0,1-Math.sqrt(se/a.length));
+}
+function evaluateTrack(t,lat,lon,pCheat,rate,alreadyCredited){
+  const tr=privacyTrim(t,lat,lon);
+  const cr=creditedKm(tr.t,tr.lat,tr.lon);
+  let credit=cr.credited_km; const reasons=[]; let verdict;
+  const preBlockCredit=credit;
+  if(tr.info.distance_before_km<0.08){verdict="BLOCKED";credit=0;
+    reasons.push("Track under 80 m: too short to verify privacy-safely; no credit");}
+  const sig=shapeSignature(tr.t,tr.lat,tr.lon);
+  let bestSim=0,bestAcct=null;
+  for(const r of REGISTRY){const s=shapeSimilarity(sig,r.signature);
+    if(s>bestSim){bestSim=s;bestAcct=r.account;}}
+  if(verdict==="BLOCKED"){
+  } else if(bestSim>=0.90){
+    verdict="BLOCKED"; credit=0;
+    reasons.push("Track shape matches a track already credited to another account "+
+      "(similarity "+bestSim.toFixed(2)+") — replay suspected [simulated cross-account check; "+
+      "precondition: original already in comparison registry — first upload of someone "+
+      "else's track cannot be caught this way]");
+  } else if(pCheat>=0.5){
+    const duration=Math.max(tr.t[tr.t.length-1]-tr.t[0],1);
+    const creditedPace=preBlockCredit*1000/duration;
+    const claimedSpeed=cr.claimed_km*1000/duration;
+    if(creditedPace<=1.25&&claimedSpeed<=3.3&&duration>=120&&pCheat<=0.85){
+      verdict="ACCEPTED_WITH_DEDUCTION";
+      reasons.push("Front-end model flagged this track (p="+pCheat.toFixed(2)+
+        "), but pace is walk-like (credited pace "+creditedPace.toFixed(2)+
+        " m/s) — consistent with GPS-drift environment, not vehicle movement. "+
+        "Credited at the capped estimate and flagged for delayed-settlement "+
+        "review [layer 2 design, simulated]");
+      if(cr.diag.jump_count) reasons.push(cr.diag.jump_count+
+        " jump segment(s) totalling "+cr.diag.jump_total_m.toFixed(0)+" m removed");
+    } else {
+      verdict="BLOCKED"; credit=0;
+      reasons.push("Front-end model: cheat/not-walk probability "+pCheat.toFixed(2)+
+        " — movement pattern is not a dog walk");
+    }
+  } else {
+    if(cr.diag.jump_count) reasons.push(cr.diag.jump_count+
+      " instantaneous jump segment(s) totalling "+cr.diag.jump_total_m.toFixed(0)+
+      " m removed before crediting (speed-jump rule)");
+    if(cr.diag.speed_capped_blocks) reasons.push(cr.diag.speed_capped_blocks+
+      " block(s) credited at the 2.4 m/s pace cap (distance-increment rule)");
+    if(cr.diag.jump_count||cr.diag.speed_capped_blocks){
+      verdict="ACCEPTED_WITH_DEDUCTION";
+    } else {verdict="ACCEPTED";
+      reasons.push("Movement pattern consistent with a dog walk; no jump segments "+
+        "or pace-cap blocks. GPS-noise metres in the raw claim are estimated out "+
+        "(see itemised breakdown) — measurement, not a penalty.");}
+  }
+  const room=Math.max(0,DAILY_CAP_KM-alreadyCredited);
+  let dailyCapDeduction=0;
+  if(credit>room){reasons.push("Daily credited cap "+DAILY_CAP_KM+" km applied");
+    dailyCapDeduction=credit-room;credit=room;}
+  const breakdown_m={
+    raw_distance_m:+(tr.info.distance_before_km*1000).toFixed(1),
+    privacy_trim_removed_m:+((tr.info.distance_before_km-cr.claimed_km)*1000).toFixed(1),
+    claimed_after_trim_m:+(cr.claimed_km*1000).toFixed(1),
+    jump_removed_m:cr.diag.jump_removed_m,
+    noise_deduction_m:cr.diag.noise_deduction_m,
+    pace_cap_deduction_m:cr.diag.pace_cap_deduction_m,
+    blocked_zeroing_m:verdict==="BLOCKED"?+(preBlockCredit*1000).toFixed(1):0,
+    daily_cap_deduction_m:+(dailyCapDeduction*1000).toFixed(1),
+    credited_m:+(credit*1000).toFixed(1)};
+  return {verdict,credited_km:+credit.toFixed(3),breakdown_m,
+    claimed_km_after_trim:+cr.claimed_km.toFixed(3),
+    rm:+(credit*rate).toFixed(2),p_cheat:+pCheat.toFixed(4),
+    reasons,trim:tr.info,trimmed:tr,
+    diagnostics:{...cr.diag,shape_similarity_best:+bestSim.toFixed(4),
+                 shape_match_account:bestAcct}};
+}
+
+/* ---------- allocation (mirrors pawmiles_core.py) ---------- */
+function needScore(a){
+  return 0.45*a.long_stay_risk
+       + 0.35*Math.min(a.cost_gap_rm/600,1)
+       + 0.20*(a.urgency/5);
+}
+/* Long-stay risk: starter-trained logistic coefficients (Platt-calibrated).
+   Inputs are day-0 listing attributes only; days waiting / views are NOT
+   inputs. Fields the form does not ask use starter-data modal/median
+   defaults (breed frequency, description length, colour, state). */
+function longStayRisk(p){
+  const age=Math.min(p.age_months,120), c=LONGSTAY.coef, d=LONGSTAY.defaults;
+  const num={age_months_cap:age, log_age:Math.log1p(age),
+    is_young:p.age_months<3?1:0, is_senior:p.age_months>=84?1:0,
+    quantity:1, fee_log:Math.log1p(p.fee), fee_zero:p.fee===0?1:0,
+    photo_amt_cap:Math.min(p.photos,10), video_amt:0,
+    desc_len_log:d.desc_len_log, has_name:1, mixed_breed:1,
+    color_count:d.color_count, breed1_freq_log:d.breed1_freq_log,
+    breed2_freq_log:d.breed2_freq_log};
+  let z=LONGSTAY.intercept;
+  for(const k in num) z+=(c[k]||0)*num[k];
+  const cat={Type:p.species==="dog"?"1":"2", Gender:p.gender,
+    MaturitySize:p.size, FurLength:d.cat_defaults.FurLength,
+    Vaccinated:d.cat_defaults.Vaccinated, Dewormed:d.cat_defaults.Dewormed,
+    Sterilized:p.sterilized, Health:p.health,
+    Color1:d.cat_defaults.Color1, State:d.cat_defaults.State};
+  for(const k in cat) z+=(c[k+"_"+cat[k]]||0);
+  return 1/(1+Math.exp(-z));
+}
+function decayFactor(a){return Math.max(0.40,Math.pow(0.85,a.months_funded||0));}
+function allocationWeight(a){
+  if(a.snapshot_eligible===false) return 0;
+  return needScore(a)*decayFactor(a);
+}
+function describeAllocation(rm){
+  if(rm<=0) return "—";
+  const boarding=Math.floor(rm/35), rest=rm-boarding*35;
+  const food=Math.floor(rest/6), parts=[];
+  if(boarding) parts.push(boarding+" boarding-days");
+  if(food) parts.push(food+" food-days");
+  return parts.length?parts.join(" + "):(rm/6).toFixed(1)+" food-days";
+}
+let allocMode="need";
+function allocate(pool,list){
+  const w=list.map(a=>allocMode==="need"?allocationWeight(a)
+    :(a.snapshot_eligible===false?0:Math.max(a.views||0,1))), alloc=list.map(()=>0);
+  let remaining=pool, active=list.map((_,i)=>i);
+  while(remaining>0.01&&active.length){
+    const tw=active.reduce((s,i)=>s+w[i],0);
+    if(tw<=0) break;
+    let progressed=false;
+    for(const i of [...active]){
+      const share=remaining*w[i]/tw;
+      const shelterUsed=list.reduce((s,a,j)=>s+(a.shelter===list[i].shelter?alloc[j]:0),0);
+      const room=Math.min(PER_ANIMAL_CAP-alloc[i],PER_SHELTER_CAP-shelterUsed);
+      const give=Math.min(share,Math.max(room,0));
+      if(give>0.001){alloc[i]+=give;remaining-=give;progressed=true;}
+      if(room<=0.01||alloc[i]>=PER_ANIMAL_CAP-0.01)
+        active=active.filter(x=>x!==i);
+    }
+    if(!progressed) break;
+  }
+  return {alloc,leftover:remaining};
+}
+
+/* ---------- UI state ---------- */
+function poolRM(){
+  const rate=parseFloat($("rate").value), cap=parseFloat($("cap").value),
+        proj=parseFloat($("proj").value);
+  return Math.min(cap, rate*(proj+sessionKm));
+}
+function ledger(event,amount){
+  const tr=document.createElement("tr");
+  const time=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  tr.innerHTML="<td>"+time+"</td><td>"+event+"</td><td class='num'>"+
+    (amount===null?"—":fmtRM(amount))+"</td>";
+  $("ledger").querySelector("tbody").prepend(tr);
+}
+function renderBoard(){
+  const pool=poolRM();
+  const {alloc,leftover}=allocate(pool,animals);
+  const rows=animals.map((a,i)=>({a,alloc:alloc[i],need:needScore(a)}))
+                    .sort((x,y)=>y.need-x.need);
+  $("animals").querySelector("tbody").innerHTML=rows.map(r=>
+    "<tr><td><strong>"+r.a.name+"</strong> <span class='pill'>"+r.a.species+
+    ", "+r.a.age_years+"y</span></td><td>"+r.a.shelter+"</td>"+
+    "<td class='num'>"+r.a.days_waiting+"</td>"+
+    "<td class='num'>"+fmtRM(r.a.cost_gap_rm)+"</td>"+
+    "<td><div class='bar'><i style='width:"+Math.round(r.need*100)+"%'></i></div>"+
+    r.need.toFixed(2)+"</td>"+
+    "<td>"+(r.a.snapshot_eligible===false?"pending next snapshot"
+      :"eligible · decay ×"+decayFactor(r.a).toFixed(2))+"</td>"+
+    "<td class='num'><strong>"+fmtRM(r.alloc)+"</strong></td>"+
+    "<td>"+describeAllocation(r.alloc)+"</td></tr>").join("");
+  const total=alloc.reduce((a,b)=>a+b,0);
+  $("alloc-total").textContent="Allocated "+fmtRM(total)+" of "+fmtRM(pool)+
+    " pool"+(leftover>0.01?" ("+fmtRM(leftover)+" unallocated — caps reached)":"")+
+    (allocMode==="need"
+      ? ". Need-first: highest-need animals are funded first, not the most clicked."
+      : ". Popularity-first: money follows clicks — compare who gets left behind.");
+  $("k-pool").textContent=fmtRM(pool);
+  const rate=parseFloat($("rate").value),cap=parseFloat($("cap").value),
+        proj=parseFloat($("proj").value);
+  const uncapped=rate*(proj+sessionKm);
+  $("cap-note").textContent=uncapped>cap
+    ? "Sponsor cap is binding: uncapped value would be "+fmtRM(uncapped)+
+      ", sponsor pays the capped "+fmtRM(cap)+"."
+    : "Under the sponsor cap: "+fmtRM(uncapped)+" of "+fmtRM(cap)+" cap used.";
+  return {alloc,pool};
+}
+function drawTrack(lat,lon,ok){
+  const cv=$("map"),ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const meanLat=lat.reduce((a,b)=>a+b,0)/lat.length;
+  const xs=lon.map(x=>x*Math.cos(meanLat*Math.PI/180)), ys=lat;
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const pad=30, sx=(cv.width-2*pad)/Math.max(maxX-minX,1e-9),
+        sy=(cv.height-2*pad)/Math.max(maxY-minY,1e-9), s=Math.min(sx,sy);
+  ctx.strokeStyle=ok?"#2e7d4f":"#b3402e"; ctx.lineWidth=3; ctx.beginPath();
+  xs.forEach((x,i)=>{const px=pad+(x-minX)*s, py=cv.height-pad-(ys[i]-minY)*s;
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+  ctx.stroke();
+  ctx.fillStyle="#22301f";
+  ctx.beginPath();ctx.arc(pad+(xs[0]-minX)*s,cv.height-pad-(ys[0]-minY)*s,6,0,7);ctx.fill();
+}
+function verifyTrack(label,t,lat,lon){
+  const f=extractFeatures(t,lat,lon);
+  const {p,contrib}=scoreTrack(f);
+  const rate=parseFloat($("rate").value);
+  const r=evaluateTrack(t,lat,lon,p,rate,creditedToday);
+  const ok=r.verdict!=="BLOCKED";
+  creditedToday+=r.credited_km; sessionKm+=r.credited_km; sessionEarned+=r.rm;
+  drawTrack(r.trimmed.lat,r.trimmed.lon,ok);
+  $("track-meta").textContent=label+": privacy trim removed "+
+    r.trim.points_removed+" points ("+r.trim.distance_before_km.toFixed(2)+" km → "+
+    r.trim.distance_after_km.toFixed(2)+" km, first/last ~"+
+    Math.round(r.trim.trim_m_each_end)+" m). Claimed after trim "+
+    r.claimed_km_after_trim.toFixed(2)+" km, credited "+r.credited_km.toFixed(2)+
+    " km = "+fmtRM(r.rm)+". Processed locally in your browser.";
+  const top=contrib.filter(c=>ok?c.c<0:c.c>0).slice(0,2)
+    .map(c=>"<li>model signal: "+(REASON_LABELS[c.name]||c.name)+"</li>").join("");
+  const box=$("verdict");
+  box.className="verdict "+(ok?"ok":"bad");
+  const headline=r.verdict==="BLOCKED"
+      ? "BLOCKED — 0.00 km credited, RM 0.00"
+      : r.verdict==="ACCEPTED_WITH_DEDUCTION"
+        ? "Accepted with deduction — "+r.credited_km.toFixed(2)+" km credited, "+fmtRM(r.rm)
+        : "Verified dog walk — "+r.credited_km.toFixed(2)+" km credited, "+fmtRM(r.rm);
+  const bd=r.breakdown_m;
+  const bdRows=[["Raw distance",bd.raw_distance_m],
+    ["− privacy trim (endpoints removed)",bd.privacy_trim_removed_m],
+    ["= claimed after trim",bd.claimed_after_trim_m],
+    ["− jump segments removed (speed-jump rule)",bd.jump_removed_m],
+    ["− GPS-noise deduction (block-displacement estimate)",bd.noise_deduction_m],
+    ["− pace-cap deduction (2.4 m/s cap)",bd.pace_cap_deduction_m],
+    ["− blocked / zeroed",bd.blocked_zeroing_m],
+    ["− daily cap deduction",bd.daily_cap_deduction_m],
+    ["= credited",bd.credited_m]]
+    .map(x=>"<tr><td>"+x[0]+"</td><td class='num'>"+x[1].toFixed(0)+" m</td></tr>").join("");
+  box.innerHTML="<div class='big'>"+headline+"</div>"+
+    "<div class='tablewrap dyn'><table style='margin:10px 0'>"+bdRows+"</table></div>"+
+    "<div class='meter'><i style='width:"+Math.round((1-p)*100)+"%'></i></div>"+
+    "<div>Walk confidence "+Math.round((1-p)*100)+"% · cheat risk "+Math.round(p*100)+
+    "% · shape similarity vs simulated accounts "+
+    r.diagnostics.shape_similarity_best.toFixed(2)+"</div>"+
+    "<ul class='reasons'>"+r.reasons.map(x=>"<li>"+x+"</li>").join("")+top+"</ul>";
+  $("k-credited").textContent=creditedToday.toFixed(2)+" km";
+  $("k-earned").textContent=fmtRM(sessionEarned);
+  ledger(r.verdict+" ("+label+"), "+r.credited_km.toFixed(2)+" km credited",r.rm);
+  renderBoard();
+  return r;
+}
+
+/* ---------- short-walk wallet demo (design; simulated sequence) ----------
+   Mirrors the wallet design in README item 9 + residual-risk wrap-up:
+   every segment must pass speed + displacement validation before its
+   retained metres accumulate, so stationary GPS jitter cannot fill
+   the wallet. This is a simulated demo of the design, not a live
+   wallet; layer-2 holds remain design/simulated and are NOT
+   demonstrated here. */
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;
+  let z=Math.imul(seed^seed>>>15,1|seed);z=z+Math.imul(z^z>>>7,61|z)^z;
+  return ((z^z>>>14)>>>0)/4294967296;};}
+function gauss(rng){return (rng()+rng()+rng()+rng()-2)*1.4;}
+const WALLET_BASE={lat:5.4141,lon:100.3288};
+function xyToLatLon(x,y){return [WALLET_BASE.lat+y/110574,
+  WALLET_BASE.lon+x/(111320*Math.cos(WALLET_BASE.lat*Math.PI/180))];}
+function makeWalletSegment(route,speed,noise,seed){
+  const rng=mulberry32(seed),dt=5,t=[],lat=[],lon=[];
+  const segLen=[];let total=0;
+  for(let i=0;i<route.length-1;i++){const d=Math.hypot(route[i+1][0]-route[i][0],
+    route[i+1][1]-route[i][1]);segLen.push(d);total+=d;}
+  for(let dist=0,step=0;dist<=total;dist+=speed*dt,step++){
+    let d=dist,pos=route[route.length-1];
+    for(let i=0;i<segLen.length;i++){if(d<=segLen[i]){const f=segLen[i]?d/segLen[i]:0;
+      pos=[route[i][0]+f*(route[i+1][0]-route[i][0]),
+           route[i][1]+f*(route[i+1][1]-route[i][1])];break;}d-=segLen[i];}
+    const [la,lo]=xyToLatLon(pos[0]+gauss(rng)*noise,pos[1]+gauss(rng)*noise);
+    t.push(step*dt);lat.push(la);lon.push(lo);
+  }
+  return {t,lat,lon};
+}
+function makeStationaryJitter(sigma,durationS,dtS,seed){
+  const rng=mulberry32(seed),t=[],lat=[],lon=[];let w=[0,0];
+  for(let i=0;i<=durationS/dtS;i++){
+    w=[0.92*w[0]+gauss(rng)*sigma*0.35,0.92*w[1]+gauss(rng)*sigma*0.35];
+    const [la,lo]=xyToLatLon(w[0]+gauss(rng)*sigma,w[1]+gauss(rng)*sigma);
+    t.push(i*dtS);lat.push(la);lon.push(lo);
+  }
+  return {t,lat,lon};
+}
+function walletSegmentCheck(t,lat,lon){
+  const tr=privacyTrim(t,lat,lon);
+  const cr=creditedKm(tr.t,tr.lat,tr.lon);
+  const {x,y}=toXY(tr.t,tr.lat,tr.lon);
+  const seg=[],v=[];
+  for(let i=0;i<x.length-1;i++){const d=Math.hypot(x[i+1]-x[i],y[i+1]-y[i]);
+    seg.push(d);v.push(d/Math.max(tr.t[i+1]-tr.t[i],0.1));}
+  const sm=a=>a.map((_,i)=>{const lo=Math.max(0,i-2),hi=Math.min(a.length,i+3);
+    let s=0;for(let k=lo;k<hi;k++)s+=a[k];return s/(hi-lo);});
+  const xs=sm(x),ys=sm(y);let smooth=0;
+  for(let i=0;i<xs.length-1;i++)smooth+=Math.hypot(xs[i+1]-xs[i],ys[i+1]-ys[i]);
+  const retainedM=cr.claimed_km*1000;
+  const m={retained_m:retainedM,credited_estimate_m:cr.credited_km*1000,
+    jitter_ratio:retainedM/Math.max(smooth,1),
+    efficiency:cr.credited_km/Math.max(cr.claimed_km,1e-9),
+    median_speed:percentile(v,0.5),
+    bbox_m:Math.hypot(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))};
+  m.checks=[
+    ["retained ≥50 m",m.retained_m>=50,m.retained_m.toFixed(0)+" m"],
+    ["jitter ratio ≤2.8 (path vs smoothed path)",m.jitter_ratio<=2.8,m.jitter_ratio.toFixed(2)],
+    ["displacement efficiency ≥0.40",m.efficiency>=0.40,m.efficiency.toFixed(2)],
+    ["median segment speed ≤2.6 m/s",m.median_speed<=2.6,m.median_speed.toFixed(2)+" m/s"],
+    ["spatial extent ≥30 m",m.bbox_m>=30,m.bbox_m.toFixed(0)+" m"]];
+  m.ok=m.checks.every(c=>c[1]);
+  m.wallet_m=m.ok?retainedM*0.93:0;  // calibration factor, as simulated
+  m.trimmed=tr;
+  return m;
+}
+function runWalletDemo(){
+  const rate=parseFloat($("rate").value);
+  const entries=[
+    {when:"Day −8 07:10",label:"short segment (retained ~90 m)",kind:"expired"},
+    {when:"Day 1 07:00",label:"short walk A",kind:"segment",gapMin:null,
+     track:makeWalletSegment([[0,0],[90,0],[90,60],[170,60]],1.15,2.0,101)},
+    {when:"Day 1 07:20",label:"short walk B (20 min later)",kind:"segment",gapMin:20,
+     track:makeWalletSegment([[0,0],[80,10],[80,80],[150,80]],1.1,2.0,202)},
+    {when:"Day 1 07:45",label:"short walk C",kind:"segment",gapMin:45,
+     track:makeWalletSegment([[0,0],[0,85],[75,85],[75,150]],1.05,2.0,303)},
+    {when:"Day 1 12:00",label:"phone stationary on table, 5 min GPS jitter",kind:"segment",gapMin:255,
+     track:makeStationaryJitter(5,300,5,404)},
+    {when:"Day 1 18:30",label:"short walk D",kind:"segment",gapMin:390,
+     track:makeWalletSegment([[0,0],[100,-20],[100,55],[175,55]],1.2,2.0,505)}];
+  let walletM=84;  // pre-existing balance from the Day −8 segment
+  const sigs=[],rows=[],results=[];
+  let settledKm=0,lastTrack=null;
+  for(const e of entries){
+    if(e.kind==="expired"){
+      rows.push([e.when,e.label,"—","wallet balance "+walletM.toFixed(0)+
+        " m is 8 days old → <strong>expired</strong> (7-day expiry), removed"]);
+      results.push({label:e.label,status:"expired",expired_m:walletM});
+      walletM=0;continue;
+    }
+    const m=walletSegmentCheck(e.track.t,e.track.lat,e.track.lon);
+    const sig=shapeSignature(m.trimmed.t,m.trimmed.lat,m.trimmed.lon);
+    const simOwn=sigs.length?Math.max(...sigs.map(s=>shapeSimilarity(sig,s))):0;
+    const failed=m.checks.filter(c=>!c[1]).map(c=>c[0]+" ("+c[2]+")");
+    let status,action;
+    if(!m.ok){status="rejected_validation";
+      action="<strong>rejected</strong> — failed "+failed.join("; ")+
+        ". Stationary jitter does not accumulate.";}
+    else if(e.gapMin!==null&&e.gapMin<30){status="rejected_gap";
+      action="<strong>not accumulated</strong> — only "+e.gapMin+
+        " min after the previous wallet segment (≥30 min gap rule).";}
+    else if(simOwn>=0.90){status="rejected_shape";
+      action="<strong>not accumulated</strong> — shape similarity vs own wallet "+
+        "segments "+simOwn.toFixed(2)+" ≥0.90 (same-loop replay guard).";}
+    else{status="accumulated";walletM+=m.wallet_m;sigs.push(sig);lastTrack=e.track;
+      action="passed speed + displacement validation (jitter ratio "+
+        m.jitter_ratio.toFixed(2)+", efficiency "+m.efficiency.toFixed(2)+
+        ", median speed "+m.median_speed.toFixed(2)+" m/s, own-shape sim "+
+        simOwn.toFixed(2)+") → +"+m.wallet_m.toFixed(0)+" m to wallet";}
+    if(status==="accumulated"&&walletM>=300){
+      const room=Math.max(0,DAILY_CAP_KM-creditedToday);
+      settledKm=Math.min(walletM/1000,room);
+      action+="<br><strong>Wallet ≥300 m → settles "+settledKm.toFixed(3)+
+        " km</strong> (daily cap "+DAILY_CAP_KM+" km unchanged, "+
+        creditedToday.toFixed(2)+" km already credited today) = "+
+        fmtRM(settledKm*rate);
+      results.push({label:e.label,status:"settled",retained_m:m.retained_m,
+        jitter_ratio:m.jitter_ratio,efficiency:m.efficiency,
+        wallet_before_settle_m:walletM,settled_km:settledKm});
+      walletM=0;sigs.length=0;
+    }else{
+      results.push({label:e.label,status,retained_m:m.retained_m,
+        jitter_ratio:m.jitter_ratio,efficiency:m.efficiency,wallet_m:walletM});
+    }
+    rows.push([e.when,e.label,m.retained_m.toFixed(0)+" m retained",
+      action+"<br>Wallet balance: "+walletM.toFixed(0)+" m / 300 m"]);
+  }
+  creditedToday+=settledKm;sessionKm+=settledKm;sessionEarned+=settledKm*rate;
+  if(lastTrack){const tr=privacyTrim(lastTrack.t,lastTrack.lat,lastTrack.lon);
+    drawTrack(tr.lat,tr.lon,true);}
+  $("track-meta").textContent="Short-walk wallet — simulated design demo (not a live wallet). "+
+    "Segments accumulate only after speed + displacement validation; stationary jitter is rejected. "+
+    "Layer-2 delayed-settlement holds are design/simulated and are not demonstrated in Judge Mode.";
+  const box=$("verdict");box.className="verdict ok";
+  box.innerHTML="<div class='big'>Wallet settled "+settledKm.toFixed(3)+" km, "+
+    fmtRM(settledKm*rate)+" (simulated)</div>"+
+    "<div class='tablewrap dyn'><table style='margin:10px 0'><tr><th>When</th><th>Segment</th><th>Retained</th>"+
+    "<th>Validation / wallet action</th></tr>"+
+    rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td class='num'>"+r[2]+
+      "</td><td>"+r[3]+"</td></tr>").join("")+"</table></div>"+
+    "<ul class='reasons'><li>Every segment must pass speed + displacement validation "+
+    "(retained ≥50 m, jitter ratio ≤2.8, displacement efficiency ≥0.40, median speed "+
+    "≤2.6 m/s, spatial extent ≥30 m) — a stationary phone's GPS jitter fails and "+
+    "never accumulates (synthetic test: 0/1,200 jitter segments pass, legit short "+
+    "walks 87–100% by length).</li>"+
+    "<li>Rules shown: ≥30 min gap, 7-day expiry, own-shape similarity &lt;0.90, "+
+    "settle at ≥300 m (weekly sweep ≥200 m in design), daily 5 km cap unchanged, "+
+    "endpoints never stored.</li>"+
+    "<li>Design + simulated sequence. The wallet is not live; layer-2 holds are "+
+    "design/simulated and cannot be tested in Judge Mode.</li></ul>";
+  $("k-credited").textContent=creditedToday.toFixed(2)+" km";
+  $("k-earned").textContent=fmtRM(sessionEarned);
+  ledger("WALLET SETTLED (simulated demo), "+settledKm.toFixed(2)+" km credited",
+         settledKm*rate);
+  renderBoard();
+  return {settled_km:settledKm,segments:results};
+}
+
+function loadSample(key,label){
+  const s=SAMPLES[key];
+  verifyTrack(label,s.t,s.lat,s.lon);
+}
+$("btn-walk").onclick=()=>loadSample("walk","real dog walk");
+$("btn-drive").onclick=()=>loadSample("drive","driving");
+$("btn-smalljump").onclick=()=>loadSample("small_jump","small-jump inflation");
+$("btn-replay").onclick=()=>loadSample("rotated_replay","rotated replay");
+$("btn-short").onclick=()=>loadSample("short_walk","short walk (~300 m)");
+$("btn-wallet").onclick=()=>runWalletDemo();
+$("mode-need").onclick=()=>{allocMode="need";
+  $("mode-need").className="";$("mode-pop").className="ghost";renderBoard();};
+$("mode-pop").onclick=()=>{allocMode="pop";
+  $("mode-pop").className="";$("mode-need").className="ghost";renderBoard();};
+$("gpx").addEventListener("change",ev=>{
+  const file=ev.target.files[0]; if(!file) return;
+  file.text().then(text=>{
+    const pts=[...text.matchAll(/<trkpt[^>]*lat="([\d.-]+)"[^>]*lon="([\d.-]+)"[^>]*>([\s\S]*?)<\/trkpt>/g)];
+    if(pts.length<5){ alert("Could not find track points in that GPX file."); return; }
+    const lat=[],lon=[],t=[];
+    pts.forEach((m,i)=>{
+      lat.push(parseFloat(m[1])); lon.push(parseFloat(m[2]));
+      const tm=m[3].match(/<time>([^<]+)<\/time>/);
+      t.push(tm?Date.parse(tm[1])/1000:i*5);
+    });
+    const t0=t[0];
+    verifyTrack("your GPX",t.map(x=>x-t0),lat,lon);
+  });
+});
+["rate","cap","proj"].forEach(id=>$(id).addEventListener("input",()=>{
+  $("rate-v").textContent="RM "+parseFloat($("rate").value).toFixed(2);
+  $("cap-v").textContent=fmtRM(parseFloat($("cap").value));
+  $("proj-v").textContent=parseFloat($("proj").value).toLocaleString();
+  renderBoard();
+}));
+$("add-form").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const age=parseFloat($("a-age").value), days=parseFloat($("a-days").value),
+        species=$("a-species").value;
+  // Starter-trained long-stay model; days waiting is not an input.
+  const risk=longStayRisk({species, age_months:age*12,
+    gender:$("a-gender").value, size:$("a-size").value,
+    sterilized:$("a-sterilized").value, health:$("a-health").value,
+    fee:parseFloat($("a-fee").value)||0,
+    photos:parseFloat($("a-photos").value)||0});
+  const a={name:$("a-name").value,species,age_years:age,shelter:$("a-shelter").value,
+    days_waiting:days,cost_gap_rm:parseFloat($("a-gap").value),
+    urgency:parseFloat($("a-urgency").value),views:0,months_funded:0,
+    snapshot_eligible:false,
+    long_stay_risk:risk};
+  animals.push(a);
+  const {alloc}=renderBoard();
+  const mine=alloc[alloc.length-1];
+  // projected allocation once eligible at the next snapshot
+  a.snapshot_eligible=true;
+  const projected=allocate(poolRM(),animals).alloc[alloc.length-1];
+  a.snapshot_eligible=false;
+  const box=$("add-result"); box.style.display="block";
+  box.innerHTML="<strong>"+a.name+"</strong> added. Long-stay risk (starter-trained model) "+
+    Math.round(a.long_stay_risk*100)+"%, need score "+needScore(a).toFixed(2)+
+    ". Listed after this month's snapshot, so allocation this cycle is "+
+    "<strong>"+fmtRM(mine)+"</strong>; projected <strong>"+fmtRM(projected)+
+    "</strong> ("+describeAllocation(projected)+") once eligible at the next "+
+    "snapshot. (Snapshot rule blocks listing-inflation gaming. Risk = "+
+    "P(slowest adoption-speed band), grouped-CV ROC-AUC 0.726; fields not "+
+    "asked above use starter-data defaults.)";
+  ledger("Animal added: "+a.name+" ("+a.shelter+")",mine);
+});
+$("pay-form").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const rate=parseFloat($("s-rate").value),cap=parseFloat($("s-cap").value);
+  const box=$("pay-result"); box.style.display="block";
+  box.innerHTML="<strong>Simulated sponsorship committed.</strong> "+
+    $("s-name").value+" pledges RM "+rate.toFixed(2)+"/verified km, capped at "+
+    fmtRM(cap)+"/month. No real payment was processed (demo checkout).";
+  ledger("Sponsor commitment: "+$("s-name").value+" @ RM "+rate.toFixed(2)+
+         "/km, cap "+fmtRM(cap),poolRM());
+});
+function renderFinancials(){
+  const creditRatio=0.963; // calibrated legit median, adversarial testing
+  const scenarios=[
+    {name:"Conservative",sponsors:"1 × RM 1,000",active:200,walks:8,km:1.6,rate:0.25,cap:1000,labourH:12,leak:0.05,redeem:0.20},
+    {name:"Base",sponsors:"4 × RM 2,000",active:1500,walks:10,km:1.8,rate:0.30,cap:8000,labourH:30,leak:0.03,redeem:0.30},
+    {name:"Stretch",sponsors:"30 × RM 2,000",active:7000,walks:12,km:2.0,rate:0.40,cap:60000,labourH:80,leak:0.02,redeem:0.40}];
+  $("fin-table").querySelector("tbody").innerHTML=scenarios.map(sc=>{
+    const credited=sc.active*sc.walks*sc.km*creditRatio;
+    const gross=Math.min(credited*sc.rate,sc.cap);
+    const fee=gross*0.03, labour=sc.labourH*25, leakage=gross*sc.leak;
+    const perk=sc.active*sc.redeem*2;
+    const net=gross-fee-labour-leakage;
+    const cash=fee+labour+leakage+perk;
+    const overhead=cash/net;
+    return "<tr><td>"+sc.name+"</td><td>"+sc.sponsors+"</td><td class='num'>"+sc.active.toLocaleString()+
+      "</td><td class='num'>"+Math.round(credited).toLocaleString()+
+      "</td><td class='num'>"+fmtRM(gross)+"</td><td class='num'>"+fmtRM(cash)+
+      "</td><td class='num'><strong>"+fmtRM(net)+
+      "</strong></td><td class='num'>"+overhead.toFixed(3)+
+      "</td><td class='num'>RM "+(1+overhead).toFixed(3)+"</td></tr>";
+  }).join("");
+}
+renderFinancials();
+renderBoard();
+ledger("Sponsor commitment (default scenario) @ RM 0.30/km, cap RM 2,000.00",poolRM());
+loadSample("walk","real dog walk");
+</script>
+</body>
+</html>
